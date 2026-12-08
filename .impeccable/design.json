@@ -1,0 +1,491 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T15:50:36Z",
+  "title": "Design System for Student Study Habits Analysis",
+  "extensions": {
+    "colorMeta": {
+      "deep-navy": {
+        "role": "primary",
+        "displayName": "Deep Navy",
+        "tonalRamp": [
+          "oklch(15% 0.015 242)",
+          "oklch(26% 0.027 242)",
+          "oklch(37% 0.034 242)",
+          "oklch(49% 0.038 242)",
+          "oklch(60% 0.038 242)",
+          "oklch(72% 0.030 242)",
+          "oklch(84% 0.019 242)",
+          "oklch(95% 0.008 242)"
+        ]
+      },
+      "muted-teal": {
+        "role": "secondary",
+        "displayName": "Muted Teal",
+        "tonalRamp": [
+          "oklch(15% 0.027 191)",
+          "oklch(26% 0.047 191)",
+          "oklch(37% 0.060 191)",
+          "oklch(49% 0.067 191)",
+          "oklch(60% 0.067 191)",
+          "oklch(72% 0.054 191)",
+          "oklch(84% 0.034 191)",
+          "oklch(95% 0.013 191)"
+        ]
+      },
+      "sage-green": {
+        "role": "tertiary",
+        "displayName": "Sage Green",
+        "tonalRamp": [
+          "oklch(15% 0.015 160)",
+          "oklch(26% 0.026 160)",
+          "oklch(37% 0.034 160)",
+          "oklch(49% 0.038 160)",
+          "oklch(60% 0.038 160)",
+          "oklch(72% 0.030 160)",
+          "oklch(84% 0.019 160)",
+          "oklch(95% 0.008 160)"
+        ]
+      },
+      "muted-amber": {
+        "role": "neutral",
+        "displayName": "Muted Amber",
+        "tonalRamp": [
+          "oklch(15% 0.046 70)",
+          "oklch(26% 0.081 70)",
+          "oklch(37% 0.104 70)",
+          "oklch(49% 0.116 70)",
+          "oklch(60% 0.116 70)",
+          "oklch(72% 0.093 70)",
+          "oklch(84% 0.058 70)",
+          "oklch(95% 0.023 70)"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "tonalRamp": [
+          "oklch(15% 0.002 118)",
+          "oklch(26% 0.004 118)",
+          "oklch(37% 0.005 118)",
+          "oklch(49% 0.005 118)",
+          "oklch(60% 0.005 118)",
+          "oklch(72% 0.004 118)",
+          "oklch(84% 0.003 118)",
+          "oklch(95% 0.001 118)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(37% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(60% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "surface-muted": {
+        "role": "neutral",
+        "displayName": "Surface Muted",
+        "tonalRamp": [
+          "oklch(15% 0.003 261)",
+          "oklch(26% 0.005 261)",
+          "oklch(37% 0.007 261)",
+          "oklch(49% 0.007 261)",
+          "oklch(60% 0.007 261)",
+          "oklch(72% 0.006 261)",
+          "oklch(84% 0.004 261)",
+          "oklch(95% 0.001 261)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Text",
+        "tonalRamp": [
+          "oklch(15% 0.014 246)",
+          "oklch(26% 0.024 246)",
+          "oklch(37% 0.031 246)",
+          "oklch(49% 0.035 246)",
+          "oklch(60% 0.035 246)",
+          "oklch(72% 0.028 246)",
+          "oklch(84% 0.017 246)",
+          "oklch(95% 0.007 246)"
+        ]
+      },
+      "text-secondary": {
+        "role": "neutral",
+        "displayName": "Text Secondary",
+        "tonalRamp": [
+          "oklch(15% 0.015 254)",
+          "oklch(26% 0.026 254)",
+          "oklch(37% 0.034 254)",
+          "oklch(49% 0.037 254)",
+          "oklch(60% 0.037 254)",
+          "oklch(72% 0.030 254)",
+          "oklch(84% 0.019 254)",
+          "oklch(95% 0.007 254)"
+        ]
+      },
+      "divider": {
+        "role": "neutral",
+        "displayName": "Divider",
+        "tonalRamp": [
+          "oklch(15% 0.004 174)",
+          "oklch(26% 0.007 174)",
+          "oklch(37% 0.009 174)",
+          "oklch(49% 0.010 174)",
+          "oklch(60% 0.010 174)",
+          "oklch(72% 0.008 174)",
+          "oklch(84% 0.005 174)",
+          "oklch(95% 0.002 174)"
+        ]
+      },
+      "control-border": {
+        "role": "neutral",
+        "displayName": "Control Border",
+        "tonalRamp": [
+          "oklch(15% 0.010 164)",
+          "oklch(26% 0.018 164)",
+          "oklch(37% 0.023 164)",
+          "oklch(49% 0.025 164)",
+          "oklch(60% 0.025 164)",
+          "oklch(72% 0.020 164)",
+          "oklch(84% 0.013 164)",
+          "oklch(95% 0.005 164)"
+        ]
+      },
+      "selection-bg": {
+        "role": "neutral",
+        "displayName": "Selection Bg",
+        "tonalRamp": [
+          "oklch(15% 0.009 190)",
+          "oklch(26% 0.015 190)",
+          "oklch(37% 0.019 190)",
+          "oklch(49% 0.021 190)",
+          "oklch(60% 0.021 190)",
+          "oklch(72% 0.017 190)",
+          "oklch(84% 0.011 190)",
+          "oklch(95% 0.004 190)"
+        ]
+      },
+      "selection-text": {
+        "role": "neutral",
+        "displayName": "Selection Text",
+        "tonalRamp": [
+          "oklch(15% 0.015 192)",
+          "oklch(26% 0.026 192)",
+          "oklch(37% 0.034 192)",
+          "oklch(49% 0.038 192)",
+          "oklch(60% 0.038 192)",
+          "oklch(72% 0.030 192)",
+          "oklch(84% 0.019 192)",
+          "oklch(95% 0.008 192)"
+        ]
+      },
+      "positive": {
+        "role": "neutral",
+        "displayName": "Positive",
+        "tonalRamp": [
+          "oklch(15% 0.033 170)",
+          "oklch(26% 0.058 170)",
+          "oklch(37% 0.075 170)",
+          "oklch(49% 0.083 170)",
+          "oklch(60% 0.083 170)",
+          "oklch(72% 0.067 170)",
+          "oklch(84% 0.042 170)",
+          "oklch(95% 0.017 170)"
+        ]
+      },
+      "positive-bg": {
+        "role": "neutral",
+        "displayName": "Positive Bg",
+        "tonalRamp": [
+          "oklch(15% 0.006 173)",
+          "oklch(26% 0.011 173)",
+          "oklch(37% 0.015 173)",
+          "oklch(49% 0.016 173)",
+          "oklch(60% 0.016 173)",
+          "oklch(72% 0.013 173)",
+          "oklch(84% 0.008 173)",
+          "oklch(95% 0.003 173)"
+        ]
+      },
+      "warning-text": {
+        "role": "neutral",
+        "displayName": "Warning Text",
+        "tonalRamp": [
+          "oklch(15% 0.035 69)",
+          "oklch(26% 0.061 69)",
+          "oklch(37% 0.079 69)",
+          "oklch(49% 0.088 69)",
+          "oklch(60% 0.088 69)",
+          "oklch(72% 0.070 69)",
+          "oklch(84% 0.044 69)",
+          "oklch(95% 0.018 69)"
+        ]
+      },
+      "warning-bg": {
+        "role": "neutral",
+        "displayName": "Warning Bg",
+        "tonalRamp": [
+          "oklch(15% 0.011 64)",
+          "oklch(26% 0.019 64)",
+          "oklch(37% 0.024 64)",
+          "oklch(49% 0.027 64)",
+          "oklch(60% 0.027 64)",
+          "oklch(72% 0.022 64)",
+          "oklch(84% 0.014 64)",
+          "oklch(95% 0.005 64)"
+        ]
+      },
+      "error": {
+        "role": "neutral",
+        "displayName": "Error",
+        "tonalRamp": [
+          "oklch(15% 0.077 28)",
+          "oklch(26% 0.135 28)",
+          "oklch(37% 0.173 28)",
+          "oklch(49% 0.193 28)",
+          "oklch(60% 0.193 28)",
+          "oklch(72% 0.154 28)",
+          "oklch(84% 0.096 28)",
+          "oklch(95% 0.039 28)"
+        ]
+      },
+      "error-bg": {
+        "role": "neutral",
+        "displayName": "Error Bg",
+        "tonalRamp": [
+          "oklch(15% 0.008 29)",
+          "oklch(26% 0.014 29)",
+          "oklch(37% 0.018 29)",
+          "oklch(49% 0.020 29)",
+          "oklch(60% 0.020 29)",
+          "oklch(72% 0.016 29)",
+          "oklch(84% 0.010 29)",
+          "oklch(95% 0.004 29)"
+        ]
+      },
+      "info": {
+        "role": "neutral",
+        "displayName": "Info",
+        "tonalRamp": [
+          "oklch(15% 0.034 247)",
+          "oklch(26% 0.060 247)",
+          "oklch(37% 0.077 247)",
+          "oklch(49% 0.085 247)",
+          "oklch(60% 0.085 247)",
+          "oklch(72% 0.068 247)",
+          "oklch(84% 0.043 247)",
+          "oklch(95% 0.017 247)"
+        ]
+      },
+      "info-bg": {
+        "role": "neutral",
+        "displayName": "Info Bg",
+        "tonalRamp": [
+          "oklch(15% 0.009 250)",
+          "oklch(26% 0.015 250)",
+          "oklch(37% 0.020 250)",
+          "oklch(49% 0.022 250)",
+          "oklch(60% 0.022 250)",
+          "oklch(72% 0.017 250)",
+          "oklch(84% 0.011 250)",
+          "oklch(95% 0.004 250)"
+        ]
+      },
+      "amber-outline": {
+        "role": "neutral",
+        "displayName": "Amber Outline",
+        "tonalRamp": [
+          "oklch(15% 0.036 69)",
+          "oklch(26% 0.063 69)",
+          "oklch(37% 0.080 69)",
+          "oklch(49% 0.089 69)",
+          "oklch(60% 0.089 69)",
+          "oklch(72% 0.071 69)",
+          "oklch(84% 0.045 69)",
+          "oklch(95% 0.018 69)"
+        ]
+      },
+      "chart-indigo": {
+        "role": "neutral",
+        "displayName": "Chart Indigo",
+        "tonalRamp": [
+          "oklch(15% 0.053 274)",
+          "oklch(26% 0.093 274)",
+          "oklch(37% 0.119 274)",
+          "oklch(49% 0.132 274)",
+          "oklch(60% 0.132 274)",
+          "oklch(72% 0.106 274)",
+          "oklch(84% 0.066 274)",
+          "oklch(95% 0.026 274)"
+        ]
+      },
+      "chart-brick": {
+        "role": "neutral",
+        "displayName": "Chart Brick",
+        "tonalRamp": [
+          "oklch(15% 0.043 30)",
+          "oklch(26% 0.075 30)",
+          "oklch(37% 0.097 30)",
+          "oklch(49% 0.107 30)",
+          "oklch(60% 0.107 30)",
+          "oklch(72% 0.086 30)",
+          "oklch(84% 0.054 30)",
+          "oklch(95% 0.021 30)"
+        ]
+      },
+      "chart-blue": {
+        "role": "neutral",
+        "displayName": "Chart Blue",
+        "tonalRamp": [
+          "oklch(15% 0.024 236)",
+          "oklch(26% 0.042 236)",
+          "oklch(37% 0.054 236)",
+          "oklch(49% 0.060 236)",
+          "oklch(60% 0.060 236)",
+          "oklch(72% 0.048 236)",
+          "oklch(84% 0.030 236)",
+          "oklch(95% 0.012 236)"
+        ]
+      },
+      "chart-plum": {
+        "role": "neutral",
+        "displayName": "Chart Plum",
+        "tonalRamp": [
+          "oklch(15% 0.029 308)",
+          "oklch(26% 0.052 308)",
+          "oklch(37% 0.066 308)",
+          "oklch(49% 0.074 308)",
+          "oklch(60% 0.074 308)",
+          "oklch(72% 0.059 308)",
+          "oklch(84% 0.037 308)",
+          "oklch(95% 0.015 308)"
+        ]
+      },
+      "chart-olive": {
+        "role": "neutral",
+        "displayName": "Chart Olive",
+        "tonalRamp": [
+          "oklch(15% 0.029 119)",
+          "oklch(26% 0.051 119)",
+          "oklch(37% 0.066 119)",
+          "oklch(49% 0.073 119)",
+          "oklch(60% 0.073 119)",
+          "oklch(72% 0.059 119)",
+          "oklch(84% 0.037 119)",
+          "oklch(95% 0.015 119)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Lead figures and dashboard title on wide screens."
+      },
+      "identifier": {
+        "displayName": "Identifier",
+        "purpose": "Version references and identifiers."
+      }
+    },
+    "motion": [
+      {
+        "name": "state-change",
+        "value": "120ms ease-out",
+        "purpose": "Control feedback."
+      },
+      {
+        "name": "surface-enter",
+        "value": "200ms cubic-bezier(0.2, 0, 0, 1)",
+        "purpose": "Surface entrance when needed."
+      },
+      {
+        "name": "surface-exit",
+        "value": "150ms cubic-bezier(0.3, 0, 1, 1)",
+        "purpose": "Surface exit when needed."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The primary researcher action on a light surface.",
+      "html": "<button class=\"ds-button\" type=\"button\">Run analysis</button>",
+      "css": ".ds-button { min-height: 36px; border-radius: 6px; padding: 0 16px; font: 600 13px Instrument Sans, system-ui, sans-serif; cursor: pointer; transition: background-color 120ms ease-out; border: 1px solid transparent; background: #286B68; color: #FFFFFF; } .ds-button:hover:enabled { background: #172B3A; } .ds-button:focus-visible { outline: 2px solid #286B68; outline-offset: 2px; } .ds-button:disabled { color: #56667A; background: #EEF1F6; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-button { transition: none; } }"
+    },
+    {
+      "name": "Secondary button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Secondary action such as exporting the approved report.",
+      "html": "<button class=\"ds-button\" type=\"button\">Export report</button>",
+      "css": ".ds-button { min-height: 36px; border-radius: 6px; padding: 0 16px; font: 600 13px Instrument Sans, system-ui, sans-serif; cursor: pointer; transition: background-color 120ms ease-out; border: 1px solid #66786F; background: #FFFFFF; color: #172B3A; } .ds-button:hover:enabled { background: #EEF1F6; } .ds-button:focus-visible { outline: 2px solid #286B68; outline-offset: 2px; } .ds-button:disabled { color: #56667A; background: #EEF1F6; cursor: not-allowed; } @media (prefers-reduced-motion: reduce) { .ds-button { transition: none; } }"
+    },
+    {
+      "name": "Program selector",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Native selector with a persistent label.",
+      "html": "<label class=\"ds-label\">Academic program<select class=\"ds-field\"><option>All programs</option><option>IT</option><option>CS</option><option>WAD</option></select></label>",
+      "css": ".ds-label { display: grid; gap: 8px; font: 600 13px Instrument Sans, system-ui, sans-serif; color: #263746; } .ds-field { min-height: 36px; padding: 0 12px; border: 1px solid #66786F; border-radius: 6px; font: 400 14px Instrument Sans, system-ui, sans-serif; color: #263746; background: #FFFFFF; } .ds-field:focus-visible { outline: 2px solid #286B68; outline-offset: 2px; } .ds-field[aria-invalid=\"true\"] { border-color: #BA1A1A; } .ds-field:disabled { background: #EEF1F6; color: #56667A; }"
+    },
+    {
+      "name": "Selected navigation",
+      "kind": "nav",
+      "refersTo": "navigation-selected",
+      "description": "Current destination with visible label and semantic current state.",
+      "html": "<nav aria-label=\"Research\"><a class=\"ds-nav\" href=\"#approved-findings\" aria-current=\"page\">Approved findings</a></nav>",
+      "css": ".ds-nav { display: block; width: fit-content; border-left: 2px solid #286B68; border-radius: 6px; padding: 8px 12px; background: #D8ECEA; color: #00201F; font: 600 13px Instrument Sans, system-ui, sans-serif; text-decoration: none; } .ds-nav:hover { text-decoration: underline; } .ds-nav:focus-visible { outline: 2px solid #286B68; outline-offset: 2px; }"
+    },
+    {
+      "name": "Mock data label",
+      "kind": "chip",
+      "refersTo": "status-info",
+      "description": "Persistent indication that a dashboard uses synthetic responses.",
+      "html": "<span class=\"ds-chip\">Mock data</span>",
+      "css": ".ds-chip { display: inline-block; padding: 4px 8px; border-radius: 6px; background: #E6F2FF; color: #2B5B84; font: 600 13px Instrument Sans, system-ui, sans-serif; }"
+    },
+    {
+      "name": "Findings panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat summary with a sourced unit and visible scope.",
+      "html": "<section class=\"ds-panel\" aria-labelledby=\"ds-panel-title\"><h3 id=\"ds-panel-title\" class=\"ds-panel-title\">Mean study hours/day</h3><p class=\"ds-scope\">Mock data ? All programs</p></section>",
+      "css": ".ds-panel { padding: 24px; border: 1px solid #DCE5E2; border-radius: 8px; background: #FFFFFF; color: #263746; font-family: Instrument Sans, system-ui, sans-serif; } .ds-panel-title { margin: 0; font-size: 16px; } .ds-scope { margin: 8px 0 0; color: #56667A; font-size: 14px; }"
+    }
+  ],
+  "narrative": {
+    "overview": "An academic research interface with a warm off-white canvas, flat white panels, a deep navy frame and muted teal controls. The visual reference is the approved [design board](draft.md). This document translates the board's tokens and component examples into a specification for the web application. Use the study name and the institution name in text while school branding is undecided.",
+    "keyCharacteristics": [
+      "Flat surfaces with fine dividers and a compact spacing rhythm.",
+      "Instrument Sans for reading and controls, with tabular figures for comparisons.",
+      "Restrained status colors, with visible words for every state that affects the task."
+    ],
+    "dos": [
+      "Do use the approved report as the basis for dashboard figures and exports.",
+      "Do keep the selected program and its valid-response count beside the comparison it scopes.",
+      "Do pair chart colors with labels and tables, and label all mock reports clearly."
+    ],
+    "donts": [
+      "Don't hard-code a cluster count, assign a noise group, or infer retention risk or time of day from the study data.",
+      "Don't use a color swatch in place of a status label or a zero in place of a suppressed value."
+    ]
+  }
+}
