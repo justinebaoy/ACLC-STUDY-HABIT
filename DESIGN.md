@@ -131,7 +131,7 @@ components:
 
 ## Overview
 
-An academic research interface with a warm off-white canvas, flat white panels, a deep navy frame and muted teal controls. The visual reference is the approved [design board](draft.md). This document translates the board's tokens and component examples into a specification for the web application. Use the study name and the institution name in text while school branding is undecided.
+An academic research interface with a warm off-white canvas, flat white panels, a deep navy frame and muted teal controls. The visual source is the approved design board recorded as `draft.md` in Git revision `f4c3db7`. This document translates its tokens and component examples into a specification for the web application. Use the study name and the institution name in text while school branding is undecided.
 
 **Key Characteristics**
 

@@ -1,0 +1,45 @@
+# Frontend development checklist
+
+**Start here.** Use [DESIGN.md](../DESIGN.md) as the approved visual specification, the [design brief](design-brief.md) for reading order, and the [handoff contract](frontend-backend-contract.md) for route paths, form field names and Jinja contexts. Work in `templates/`, `static/` and `tools/preview.py`. Use [the mock fixtures](fixtures/README.md) until the backend routes are ready. The frontend owns presentation and interaction. The server provides all report values, visibility decisions and permissions.
+
+## F1 · Set up local preview and shared layout
+
+- [ ] If the backend dependencies are still being prepared, create a local preview environment with `python -m venv .venv`. On Windows, run `.\.venv\Scripts\python.exe -m pip install Flask` and use that same Python executable to run the preview. Once the backend README lists the pinned dependencies, use the shared setup.
+- [ ] Create `tools/preview.py` as a local Flask fixture app. It should load `docs/fixtures/pages.json`, render the production templates and serve the real `static/` directory. Resolve paths from the repository root so the preview behaves consistently. Bind the preview to localhost and use synthetic data only.
+- [ ] Configure `python tools/preview.py` to serve the default `dashboard` fixture at `http://127.0.0.1:5001/`. Support `/?fixture=<name>` for every fixture key, rendering the template for its fixture family. Give the preview the same route paths and form destinations as production, using fixture redirects for POST actions. In shared templates, use the paths in the handoff contract or agree on endpoint names together. Keep the preview independent of the backend package, Supabase and environment secrets.
+- [ ] Create `templates/base.html`, `static/css/site.css` and `static/js/charts.js`. Define CSS custom properties for the approved colors, type, spacing and radii. Use a shared page frame, restrained panels, visible focus outlines, readable form labels and a text brand. Load Chart.js on pages that use charts. Preserve the accompanying table if chart scripts fail to load.
+- [ ] Put program controls, actions and notices in a natural keyboard order. Make the dashboard's content one column on narrow screens, wrap its toolbar, and give wide tables a labeled scroll region. Respect reduced-motion preferences.
+- [ ] **Done when** the preview renders a mock dashboard and a workspace with no database connection, and both use the same layout and CSS as the eventual production pages.
+
+## F2 · Build the approved findings dashboard first
+
+- [ ] Create `templates/dashboard.html`. In the first viewport, show the title, dataset reference, approval date, program selector and valid-response count. Show **Mock data** on the test dashboard. Place export beside the report controls and use the supplied `report.export_url`.
+- [ ] Show **Mean study hours/day** and **Median study hours/day** using the provided values. If groups were selected, show the approved group names, counts and within-scope percentages. Use a clearly labeled bar chart with an accompanying table. Build the legend from the returned groups. Keep each group's color stable when the program changes within the same report.
+- [ ] Submit the program filter with GET `/`. Use the options in `filters.options`, with all programs as the default. Show the server's selected program and denominator. Use the returned count and percentage fields in both the chart and table. Keep the overall clustering metrics in a separate section labeled as overall, with explanatory text for missing scores.
+- [ ] Implement all five dashboard fixtures. `dashboard` shows 72 valid responses. `dashboard_program` shows 24 IT responses and the scoped export link. `dashboard_empty` shows **No approved report yet**. `dashboard_inconclusive` shows descriptive findings and the approved explanation. `dashboard_suppressed` shows the privacy message and uses no numerical placeholders for protected fields.
+- [ ] Feed only approved aggregate values into charts. Keep suppressed counts and percentages out of the chart data, labels and tooltips. Treat a genuine zero as zero and a protected or unavailable value as its explicit state. Show the export affordance only when the server supplies a link. For a stale export, let the backend's 409 page guide the user back to the current report.
+- [ ] **Done when** all five fixtures are readable by keyboard and at phone and projected desktop widths. The same figures appear in the chart and its table, and the first screen answers which dataset and population the findings describe.
+
+## F3 · Build researcher sign-in, workspace and import review
+
+- [ ] Create `templates/signin.html`. POST `email`, `password` and `csrf_token` to `/login`. Use a visible label for each field. Keep a submitted email on error, leave the password blank, and render the error where it can be reached from the form. Verify `signin` and `signin_error`.
+- [ ] Create `templates/workspace.html`. Render recent datasets and runs, status labels, and a link to the approved dashboard. Wire sign-out as POST `/logout` with CSRF. For each saved dataset, provide the existing start-run action with its dataset ID.
+- [ ] Add the multipart upload form for `file`, `questionnaire_version` and `csrf_token`, posting to `/imports`. Link the blank CSV template through an agreed static download path if it is exposed in the app. Show supported format, required version and file-level errors next to the upload form. Check `workspace`, `workspace_empty` and `workspace_upload_error`.
+- [ ] Create `templates/import_review.html`. Lead with submitted, accepted and excluded counts. Show CSV row number, field, severity and reason in the issue table. Distinguish an accepted warning from an excluded row. For the fixture, verify six submitted rows, four accepted, two excluded and errors on rows 3 and 5.
+- [ ] Provide a return-to-upload action and a confirmation form at `/imports/<import_id>/confirm`. For any exclusion, show `confirm_exclusions` and `exclusion_note` and submit both with `csrf_token`. Use `can_confirm` to control availability and give a visible reason when confirmation is unavailable. Explain that confirmation saves a fixed version for analysis.
+- [ ] **Done when** a researcher can identify the flagged records, choose a corrected upload or deliberate exclusion, and tell when the dataset is eligible to save.
+
+## F4 · Build analysis review and approval
+
+- [ ] Create `templates/analysis_review.html`. Show the run and dataset reference and label the result **Draft** until approval. Render pending, failed and complete states. During a run, provide a refresh action. If it failed, show the safe error message and a retry form for the same dataset.
+- [ ] On a completed run, place descriptive findings above a candidate table. Show `k`, inertia, silhouette, Davies–Bouldin, mean stability ARI and group sizes. Display unavailable values with the supplied reason. Use GET `/runs/<run_id>?k=<k>` for eligible candidate previews and show its profiles and available sensitivity comparisons.
+- [ ] Offer the server's `selected` and `inconclusive` decisions. Submit `csrf_token`, `decision`, `selected_k` when selected, and `rationale` to `/runs/<run_id>/approve`. Keep form values after a validation error. Tell the researcher that approval replaces the current report. Keep action labels distinct for running an analysis and approving a report.
+- [ ] Verify `analysis_review`, `analysis_running`, `analysis_failed` and `analysis_inconclusive`. In the inconclusive case, keep the descriptive preview and rationale field available. Only offer approval actions for a completed run.
+- [ ] **Done when** the review lets the researcher compare candidates, preview a choice, record the rationale and approve either an eligible solution or an inconclusive result.
+
+## F5 · Integrate and verify
+
+- [ ] Merge the templates and static files with the backend's routes. Run the flow once without fixture mode. If a route, field or data shape differs from the contract, resolve it with the backend developer and update the contract and fixtures together. Keep the preview outside the production entry point.
+- [ ] Test at 390 px and 1440 px wide, then on the actual presentation display. Check page width, form labels, visible focus, button states, the chart and table relationship, and the placement of program counts. Complete sign-in, upload, exclusion approval, candidate selection, report approval and export by keyboard.
+- [ ] Run the shared [release checklist](../TODO.md#joint-release-checks). Record the browser and viewport, fixture or dataset version, results and any blockers. Coordinate the 15-person usability sessions using mock data. Assign role-appropriate tasks, collect SUS after the tasks, and recheck any fixed blockers.
+- [ ] Rehearse with the actual approved aggregate report in the restricted environment. Verify the display, program selection and report export with the backend developer. Keep collected responses and screenshots that show private data out of shared fixtures and source control.
