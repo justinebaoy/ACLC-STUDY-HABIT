@@ -1,0 +1,73 @@
+program,year_level,study_hours,review_frequency,study_schedule,study_method,study_location,exam_preparation,planning,schedule_adherence,goal_setting,procrastination,digital_distraction,concentration,self_checking,study_consistency
+IT,1st,3.25,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,4,4,5,1,2,4,4,5
+CS,2nd,3.5,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,5,1,1,5,5,5
+WAD,1st,3.75,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,4,2,1,5,5,4
+IT,2nd,3.25,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,4,5,5,1,2,4,5,5
+CS,1st,3.5,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,4,5,1,1,5,5,5
+WAD,2nd,3.75,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,4,2,1,5,4,4
+IT,1st,3.25,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,4,5,5,1,2,4,5,5
+CS,2nd,3.5,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,5,1,1,5,5,5
+WAD,1st,3.75,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,4,4,2,1,5,5,4
+IT,2nd,3.25,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,4,5,5,1,2,4,5,5
+CS,1st,3.5,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,5,1,1,5,4,5
+WAD,2nd,3.75,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,4,2,1,5,5,4
+IT,1st,3.25,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,4,4,5,1,2,4,5,5
+CS,2nd,3.5,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,5,1,1,5,5,5
+WAD,1st,3.75,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,4,2,1,5,5,4
+IT,2nd,3.25,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,4,5,5,1,2,4,4,5
+CS,1st,3.5,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,4,5,1,1,5,5,5
+WAD,2nd,3.75,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,4,2,1,5,5,4
+IT,1st,3.25,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,4,5,5,1,2,4,5,5
+CS,2nd,3.5,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,5,1,1,5,5,5
+WAD,1st,3.75,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,4,4,2,1,5,4,4
+IT,2nd,3.25,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,4,5,5,1,2,4,5,5
+CS,1st,3.5,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,5,1,1,5,5,5
+WAD,2nd,3.75,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,4,2,1,5,5,4
+IT,1st,1.75,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,2,2,4,2,4,2,2,4
+CS,2nd,2,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,3,3,3,3,3,3,3,3
+WAD,1st,2.25,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,4,3,2,4,2,4,3,2
+IT,2nd,1.75,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,2,3,4,2,4,2,3,4
+CS,1st,2,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,3,2,3,3,3,3,3,3
+WAD,2nd,2.25,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,4,3,2,4,2,4,2,2
+IT,1st,1.75,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,2,3,4,2,4,2,3,4
+CS,2nd,2,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,3,3,3,3,3,3,3,3
+WAD,1st,2.25,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,4,2,2,4,2,4,3,2
+IT,2nd,1.75,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,2,3,4,2,4,2,3,4
+CS,1st,2,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,3,3,3,3,3,3,2,3
+WAD,2nd,2.25,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,4,3,2,4,2,4,3,2
+IT,1st,1.75,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,2,2,4,2,4,2,3,4
+CS,2nd,2,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,3,3,3,3,3,3,3,3
+WAD,1st,2.25,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,4,3,2,4,2,4,3,2
+IT,2nd,1.75,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,2,3,4,2,4,2,2,4
+CS,1st,2,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,3,2,3,3,3,3,3,3
+WAD,2nd,2.25,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,4,3,2,4,2,4,3,2
+IT,1st,1.75,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,2,3,4,2,4,2,3,4
+CS,2nd,2,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,3,3,3,3,3,3,3,3
+WAD,1st,2.25,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,4,2,2,4,2,4,2,2
+IT,2nd,1.75,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,2,3,4,2,4,2,3,4
+CS,1st,2,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,3,3,3,3,3,3,3,3
+WAD,2nd,2.25,Once a week,Flexible schedule planned around availability,Watching instructional videos,Dormitory or boarding house,Two to seven days before,4,3,2,4,2,4,3,2
+IT,1st,0,Never,No regular or planned schedule,I do not usually study outside scheduled classes,I do not usually study outside scheduled classes,"On the examination day, before the exam begins",1,1,2,4,5,1,1,2
+CS,2nd,0.75,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,1,1,1,5,5,1,1,1
+WAD,1st,1,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,2,1,1,5,4,2,1,1
+IT,2nd,0.5,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,1,1,2,4,5,1,1,2
+CS,1st,0,Never,No regular or planned schedule,I do not usually study outside scheduled classes,I do not usually study outside scheduled classes,"On the examination day, before the exam begins",1,1,1,5,5,1,1,1
+WAD,2nd,1,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,2,1,1,5,4,2,1,1
+IT,1st,0.5,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,1,1,2,4,5,1,1,2
+CS,2nd,0.75,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,1,1,1,5,5,1,1,1
+WAD,1st,0,Never,No regular or planned schedule,I do not usually study outside scheduled classes,I do not usually study outside scheduled classes,"On the examination day, before the exam begins",2,1,1,5,4,2,1,1
+IT,2nd,0.5,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,1,1,2,4,5,1,1,2
+CS,1st,0.75,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,1,1,1,5,5,1,1,1
+WAD,2nd,1,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,2,1,1,5,4,2,1,1
+IT,1st,0,Never,No regular or planned schedule,I do not usually study outside scheduled classes,I do not usually study outside scheduled classes,"On the examination day, before the exam begins",1,1,2,4,5,1,1,2
+CS,2nd,0.75,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,1,1,1,5,5,1,1,1
+WAD,1st,1,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,2,1,1,5,4,2,1,1
+IT,2nd,0.5,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,1,1,2,4,5,1,1,2
+CS,1st,0,Never,No regular or planned schedule,I do not usually study outside scheduled classes,I do not usually study outside scheduled classes,"On the examination day, before the exam begins",1,1,1,5,5,1,1,1
+WAD,2nd,1,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,2,1,1,5,4,2,1,1
+IT,1st,0.5,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,1,1,2,4,5,1,1,2
+CS,2nd,0.75,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,1,1,1,5,5,1,1,1
+WAD,1st,0,Never,No regular or planned schedule,I do not usually study outside scheduled classes,I do not usually study outside scheduled classes,"On the examination day, before the exam begins",2,1,1,5,4,2,1,1
+IT,2nd,0.5,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,1,1,2,4,5,1,1,2
+CS,1st,0.75,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,1,1,1,5,5,1,1,1
+WAD,2nd,1,Never,No regular or planned schedule,Reading notes or textbooks,Home,One day before the examination,2,1,1,5,4,2,1,1

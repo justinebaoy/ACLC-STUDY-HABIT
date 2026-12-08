@@ -1,0 +1,895 @@
+{
+  "signin": {
+    "page": {
+      "environment": "test",
+      "signed_in": false,
+      "csrf_token": "fixture-csrf",
+      "notices": []
+    },
+    "form": {
+      "email": "",
+      "error": null
+    }
+  },
+  "signin_error": {
+    "page": {
+      "environment": "test",
+      "signed_in": false,
+      "csrf_token": "fixture-csrf",
+      "notices": []
+    },
+    "form": {
+      "email": "researcher@example.invalid",
+      "error": "Sign-in failed. Check your email and password."
+    }
+  },
+  "workspace": {
+    "page": {
+      "environment": "test",
+      "signed_in": true,
+      "csrf_token": "fixture-csrf",
+      "notices": []
+    },
+    "datasets": [
+      {
+        "id": "dataset-mock-01",
+        "label": "Mock survey responses",
+        "valid_rows": 72,
+        "questionnaire_version": "mock-v1"
+      }
+    ],
+    "runs": [
+      {
+        "id": "run-mock-01",
+        "dataset_id": "dataset-mock-01",
+        "status": "complete",
+        "label": "Mock analysis"
+      }
+    ],
+    "form_error": null
+  },
+  "workspace_empty": {
+    "page": {
+      "environment": "test",
+      "signed_in": true,
+      "csrf_token": "fixture-csrf",
+      "notices": []
+    },
+    "datasets": [],
+    "runs": [],
+    "form_error": null
+  },
+  "workspace_upload_error": {
+    "page": {
+      "environment": "test",
+      "signed_in": true,
+      "csrf_token": "fixture-csrf",
+      "notices": []
+    },
+    "datasets": [
+      {
+        "id": "dataset-mock-01",
+        "label": "Mock survey responses",
+        "valid_rows": 72,
+        "questionnaire_version": "mock-v1"
+      }
+    ],
+    "runs": [
+      {
+        "id": "run-mock-01",
+        "dataset_id": "dataset-mock-01",
+        "status": "complete",
+        "label": "Mock analysis"
+      }
+    ],
+    "form_error": "Required column missing: study_hours."
+  },
+  "import_review": {
+    "page": {
+      "environment": "test",
+      "signed_in": true,
+      "csrf_token": "fixture-csrf",
+      "notices": []
+    },
+    "import_review": {
+      "id": "import-mock-01",
+      "filename": "survey-invalid-rows.csv",
+      "questionnaire_version": "mock-v1",
+      "total_rows": 6,
+      "accepted_rows": 4,
+      "excluded_rows": 2,
+      "can_confirm": true,
+      "issues": [
+        {
+          "row": 3,
+          "field": "study_hours",
+          "severity": "error",
+          "message": "Enter study hours from 0 to 24."
+        },
+        {
+          "row": 5,
+          "field": "program",
+          "severity": "error",
+          "message": "Choose IT, CS or WAD."
+        }
+      ]
+    }
+  },
+  "analysis_review": {
+    "page": {
+      "environment": "test",
+      "signed_in": true,
+      "csrf_token": "fixture-csrf",
+      "notices": []
+    },
+    "analysis": {
+      "id": "run-mock-01",
+      "dataset_id": "dataset-mock-01",
+      "status": "complete",
+      "error": null,
+      "preview_k": 3,
+      "candidates": [
+        {
+          "k": 2,
+          "eligible": true,
+          "inertia": 216.7,
+          "silhouette": 0.47,
+          "davies_bouldin": 1.05,
+          "stability_ari": 0.94,
+          "sizes": [
+            24,
+            48
+          ],
+          "reason": null
+        },
+        {
+          "k": 3,
+          "eligible": true,
+          "inertia": 103.8,
+          "silhouette": 0.62,
+          "davies_bouldin": 0.71,
+          "stability_ari": 0.97,
+          "sizes": [
+            24,
+            24,
+            24
+          ],
+          "reason": null
+        },
+        {
+          "k": 4,
+          "eligible": true,
+          "inertia": 89.6,
+          "silhouette": 0.51,
+          "davies_bouldin": 0.9,
+          "stability_ari": 0.81,
+          "sizes": [
+            24,
+            24,
+            12,
+            12
+          ],
+          "reason": null
+        }
+      ],
+      "sensitivity": [
+        {
+          "configuration": "Unweighted categories",
+          "ari": 0.94,
+          "sizes": [
+            24,
+            25,
+            23
+          ],
+          "note": null
+        },
+        {
+          "configuration": "Without study location",
+          "ari": 0.91,
+          "sizes": [
+            23,
+            24,
+            25
+          ],
+          "note": null
+        }
+      ],
+      "report_preview": {
+        "id": null,
+        "dataset_id": "dataset-mock-01",
+        "analysis_id": "run-mock-01",
+        "questionnaire_version": "mock-v1",
+        "approved_at": null,
+        "overall_valid_n": 72,
+        "scope": {
+          "program": null,
+          "valid_n": 72,
+          "suppressed": false
+        },
+        "summary": {
+          "study_hours_mean": 2.02,
+          "study_hours_median": 2,
+          "distributions": [
+            {
+              "label": "Review frequency outside class",
+              "categories": [
+                {
+                  "label": "Never",
+                  "count": 24,
+                  "percent": 33.3,
+                  "suppressed": false
+                },
+                {
+                  "label": "Less than weekly",
+                  "count": 0,
+                  "percent": 0,
+                  "suppressed": false
+                },
+                {
+                  "label": "Once a week",
+                  "count": 24,
+                  "percent": 33.3,
+                  "suppressed": false
+                },
+                {
+                  "label": "Several days a week",
+                  "count": 0,
+                  "percent": 0,
+                  "suppressed": false
+                },
+                {
+                  "label": "Daily or almost daily",
+                  "count": 24,
+                  "percent": 33.3,
+                  "suppressed": false
+                }
+              ]
+            }
+          ]
+        },
+        "groups": {
+          "status": "selected",
+          "selected_k": 3,
+          "note": null,
+          "rows": [
+            {
+              "id": "group-1",
+              "label": "Frequent review",
+              "count": 24,
+              "percent": 33.3,
+              "suppressed": false
+            },
+            {
+              "id": "group-2",
+              "label": "Weekly review",
+              "count": 24,
+              "percent": 33.3,
+              "suppressed": false
+            },
+            {
+              "id": "group-3",
+              "label": "Infrequent review",
+              "count": 24,
+              "percent": 33.3,
+              "suppressed": false
+            }
+          ]
+        },
+        "metrics": [
+          {
+            "k": 2,
+            "eligible": true,
+            "inertia": 216.7,
+            "silhouette": 0.47,
+            "davies_bouldin": 1.05,
+            "stability_ari": 0.94,
+            "sizes": [
+              24,
+              48
+            ],
+            "reason": null
+          },
+          {
+            "k": 3,
+            "eligible": true,
+            "inertia": 103.8,
+            "silhouette": 0.62,
+            "davies_bouldin": 0.71,
+            "stability_ari": 0.97,
+            "sizes": [
+              24,
+              24,
+              24
+            ],
+            "reason": null
+          },
+          {
+            "k": 4,
+            "eligible": true,
+            "inertia": 89.6,
+            "silhouette": 0.51,
+            "davies_bouldin": 0.9,
+            "stability_ari": 0.81,
+            "sizes": [
+              24,
+              24,
+              12,
+              12
+            ],
+            "reason": null
+          }
+        ],
+        "export_url": null
+      }
+    }
+  },
+  "analysis_running": {
+    "page": {
+      "environment": "test",
+      "signed_in": true,
+      "csrf_token": "fixture-csrf",
+      "notices": []
+    },
+    "analysis": {
+      "id": "run-mock-01",
+      "dataset_id": "dataset-mock-01",
+      "status": "running",
+      "error": null,
+      "preview_k": null,
+      "candidates": [],
+      "sensitivity": [],
+      "report_preview": null
+    }
+  },
+  "analysis_failed": {
+    "page": {
+      "environment": "test",
+      "signed_in": true,
+      "csrf_token": "fixture-csrf",
+      "notices": []
+    },
+    "analysis": {
+      "id": "run-mock-01",
+      "dataset_id": "dataset-mock-01",
+      "status": "failed",
+      "error": "The analysis could not finish. Run it again on this dataset.",
+      "preview_k": null,
+      "candidates": [],
+      "sensitivity": [],
+      "report_preview": null
+    }
+  },
+  "analysis_inconclusive": {
+    "page": {
+      "environment": "test",
+      "signed_in": true,
+      "csrf_token": "fixture-csrf",
+      "notices": []
+    },
+    "analysis": {
+      "id": "run-mock-02",
+      "dataset_id": "dataset-mock-02",
+      "status": "complete",
+      "error": null,
+      "preview_k": null,
+      "candidates": [],
+      "sensitivity": [],
+      "report_preview": {
+        "id": null,
+        "dataset_id": "dataset-mock-02",
+        "analysis_id": "run-mock-02",
+        "questionnaire_version": "mock-v1",
+        "approved_at": null,
+        "overall_valid_n": 12,
+        "scope": {
+          "program": null,
+          "valid_n": 12,
+          "suppressed": false
+        },
+        "summary": {
+          "study_hours_mean": 3.25,
+          "study_hours_median": 3.25,
+          "distributions": [
+            {
+              "label": "Review frequency outside class",
+              "categories": [
+                {
+                  "label": "Never",
+                  "count": 0,
+                  "percent": 0,
+                  "suppressed": false
+                },
+                {
+                  "label": "Less than weekly",
+                  "count": 0,
+                  "percent": 0,
+                  "suppressed": false
+                },
+                {
+                  "label": "Once a week",
+                  "count": 0,
+                  "percent": 0,
+                  "suppressed": false
+                },
+                {
+                  "label": "Several days a week",
+                  "count": 0,
+                  "percent": 0,
+                  "suppressed": false
+                },
+                {
+                  "label": "Daily or almost daily",
+                  "count": 12,
+                  "percent": 100,
+                  "suppressed": false
+                }
+              ]
+            }
+          ]
+        },
+        "groups": {
+          "status": "inconclusive",
+          "selected_k": null,
+          "note": "The responses did not support distinct study-habit groups.",
+          "rows": []
+        },
+        "metrics": [],
+        "export_url": null
+      }
+    }
+  },
+  "dashboard": {
+    "page": {
+      "environment": "test",
+      "signed_in": false,
+      "csrf_token": null,
+      "notices": []
+    },
+    "report": {
+      "id": "report-mock-01",
+      "dataset_id": "dataset-mock-01",
+      "analysis_id": "run-mock-01",
+      "questionnaire_version": "mock-v1",
+      "approved_at": "2026-12-08T09:00:00+08:00",
+      "overall_valid_n": 72,
+      "scope": {
+        "program": null,
+        "valid_n": 72,
+        "suppressed": false
+      },
+      "summary": {
+        "study_hours_mean": 2.02,
+        "study_hours_median": 2,
+        "distributions": [
+          {
+            "label": "Review frequency outside class",
+            "categories": [
+              {
+                "label": "Never",
+                "count": 24,
+                "percent": 33.3,
+                "suppressed": false
+              },
+              {
+                "label": "Less than weekly",
+                "count": 0,
+                "percent": 0,
+                "suppressed": false
+              },
+              {
+                "label": "Once a week",
+                "count": 24,
+                "percent": 33.3,
+                "suppressed": false
+              },
+              {
+                "label": "Several days a week",
+                "count": 0,
+                "percent": 0,
+                "suppressed": false
+              },
+              {
+                "label": "Daily or almost daily",
+                "count": 24,
+                "percent": 33.3,
+                "suppressed": false
+              }
+            ]
+          }
+        ]
+      },
+      "groups": {
+        "status": "selected",
+        "selected_k": 3,
+        "note": null,
+        "rows": [
+          {
+            "id": "group-1",
+            "label": "Frequent review",
+            "count": 24,
+            "percent": 33.3,
+            "suppressed": false
+          },
+          {
+            "id": "group-2",
+            "label": "Weekly review",
+            "count": 24,
+            "percent": 33.3,
+            "suppressed": false
+          },
+          {
+            "id": "group-3",
+            "label": "Infrequent review",
+            "count": 24,
+            "percent": 33.3,
+            "suppressed": false
+          }
+        ]
+      },
+      "metrics": [
+        {
+          "k": 2,
+          "eligible": true,
+          "inertia": 216.7,
+          "silhouette": 0.47,
+          "davies_bouldin": 1.05,
+          "stability_ari": 0.94,
+          "sizes": [
+            24,
+            48
+          ],
+          "reason": null
+        },
+        {
+          "k": 3,
+          "eligible": true,
+          "inertia": 103.8,
+          "silhouette": 0.62,
+          "davies_bouldin": 0.71,
+          "stability_ari": 0.97,
+          "sizes": [
+            24,
+            24,
+            24
+          ],
+          "reason": null
+        },
+        {
+          "k": 4,
+          "eligible": true,
+          "inertia": 89.6,
+          "silhouette": 0.51,
+          "davies_bouldin": 0.9,
+          "stability_ari": 0.81,
+          "sizes": [
+            24,
+            24,
+            12,
+            12
+          ],
+          "reason": null
+        }
+      ],
+      "export_url": "/report.csv?report_id=report-mock-01"
+    },
+    "filters": {
+      "program": null,
+      "options": [
+        "IT",
+        "CS",
+        "WAD"
+      ]
+    }
+  },
+  "dashboard_program": {
+    "page": {
+      "environment": "test",
+      "signed_in": false,
+      "csrf_token": null,
+      "notices": []
+    },
+    "report": {
+      "id": "report-mock-01",
+      "dataset_id": "dataset-mock-01",
+      "analysis_id": "run-mock-01",
+      "questionnaire_version": "mock-v1",
+      "approved_at": "2026-12-08T09:00:00+08:00",
+      "overall_valid_n": 72,
+      "scope": {
+        "program": "IT",
+        "valid_n": 24,
+        "suppressed": false
+      },
+      "summary": {
+        "study_hours_mean": 1.79,
+        "study_hours_median": 1.75,
+        "distributions": [
+          {
+            "label": "Review frequency outside class",
+            "categories": [
+              {
+                "label": "Never",
+                "count": 8,
+                "percent": 33.3,
+                "suppressed": false
+              },
+              {
+                "label": "Less than weekly",
+                "count": 0,
+                "percent": 0,
+                "suppressed": false
+              },
+              {
+                "label": "Once a week",
+                "count": 8,
+                "percent": 33.3,
+                "suppressed": false
+              },
+              {
+                "label": "Several days a week",
+                "count": 0,
+                "percent": 0,
+                "suppressed": false
+              },
+              {
+                "label": "Daily or almost daily",
+                "count": 8,
+                "percent": 33.3,
+                "suppressed": false
+              }
+            ]
+          }
+        ]
+      },
+      "groups": {
+        "status": "selected",
+        "selected_k": 3,
+        "note": null,
+        "rows": [
+          {
+            "id": "group-1",
+            "label": "Frequent review",
+            "count": 8,
+            "percent": 33.3,
+            "suppressed": false
+          },
+          {
+            "id": "group-2",
+            "label": "Weekly review",
+            "count": 8,
+            "percent": 33.3,
+            "suppressed": false
+          },
+          {
+            "id": "group-3",
+            "label": "Infrequent review",
+            "count": 8,
+            "percent": 33.3,
+            "suppressed": false
+          }
+        ]
+      },
+      "metrics": [
+        {
+          "k": 2,
+          "eligible": true,
+          "inertia": 216.7,
+          "silhouette": 0.47,
+          "davies_bouldin": 1.05,
+          "stability_ari": 0.94,
+          "sizes": [
+            24,
+            48
+          ],
+          "reason": null
+        },
+        {
+          "k": 3,
+          "eligible": true,
+          "inertia": 103.8,
+          "silhouette": 0.62,
+          "davies_bouldin": 0.71,
+          "stability_ari": 0.97,
+          "sizes": [
+            24,
+            24,
+            24
+          ],
+          "reason": null
+        },
+        {
+          "k": 4,
+          "eligible": true,
+          "inertia": 89.6,
+          "silhouette": 0.51,
+          "davies_bouldin": 0.9,
+          "stability_ari": 0.81,
+          "sizes": [
+            24,
+            24,
+            12,
+            12
+          ],
+          "reason": null
+        }
+      ],
+      "export_url": "/report.csv?report_id=report-mock-01&program=IT"
+    },
+    "filters": {
+      "program": "IT",
+      "options": [
+        "IT",
+        "CS",
+        "WAD"
+      ]
+    }
+  },
+  "dashboard_empty": {
+    "page": {
+      "environment": "test",
+      "signed_in": false,
+      "csrf_token": null,
+      "notices": []
+    },
+    "report": null,
+    "filters": {
+      "program": null,
+      "options": [
+        "IT",
+        "CS",
+        "WAD"
+      ]
+    }
+  },
+  "dashboard_inconclusive": {
+    "page": {
+      "environment": "test",
+      "signed_in": false,
+      "csrf_token": null,
+      "notices": []
+    },
+    "report": {
+      "id": "report-mock-02",
+      "dataset_id": "dataset-mock-02",
+      "analysis_id": "run-mock-02",
+      "questionnaire_version": "mock-v1",
+      "approved_at": "2026-12-08T09:00:00+08:00",
+      "overall_valid_n": 12,
+      "scope": {
+        "program": null,
+        "valid_n": 12,
+        "suppressed": false
+      },
+      "summary": {
+        "study_hours_mean": 3.25,
+        "study_hours_median": 3.25,
+        "distributions": [
+          {
+            "label": "Review frequency outside class",
+            "categories": [
+              {
+                "label": "Never",
+                "count": 0,
+                "percent": 0,
+                "suppressed": false
+              },
+              {
+                "label": "Less than weekly",
+                "count": 0,
+                "percent": 0,
+                "suppressed": false
+              },
+              {
+                "label": "Once a week",
+                "count": 0,
+                "percent": 0,
+                "suppressed": false
+              },
+              {
+                "label": "Several days a week",
+                "count": 0,
+                "percent": 0,
+                "suppressed": false
+              },
+              {
+                "label": "Daily or almost daily",
+                "count": 12,
+                "percent": 100,
+                "suppressed": false
+              }
+            ]
+          }
+        ]
+      },
+      "groups": {
+        "status": "inconclusive",
+        "selected_k": null,
+        "note": "The responses did not support distinct study-habit groups.",
+        "rows": []
+      },
+      "metrics": [],
+      "export_url": "/report.csv?report_id=report-mock-02"
+    },
+    "filters": {
+      "program": null,
+      "options": [
+        "IT",
+        "CS",
+        "WAD"
+      ]
+    }
+  },
+  "dashboard_suppressed": {
+    "page": {
+      "environment": "test",
+      "signed_in": false,
+      "csrf_token": null,
+      "notices": []
+    },
+    "report": {
+      "id": "report-mock-03",
+      "dataset_id": "dataset-mock-03",
+      "analysis_id": "run-mock-03",
+      "questionnaire_version": "mock-v1",
+      "approved_at": "2026-12-08T09:00:00+08:00",
+      "overall_valid_n": 72,
+      "scope": {
+        "program": "WAD",
+        "valid_n": null,
+        "suppressed": true
+      },
+      "summary": {
+        "study_hours_mean": null,
+        "study_hours_median": null,
+        "distributions": []
+      },
+      "groups": {
+        "status": "selected",
+        "selected_k": 3,
+        "note": "This program breakdown is hidden to protect respondents.",
+        "rows": []
+      },
+      "metrics": [
+        {
+          "k": 2,
+          "eligible": true,
+          "inertia": 216.7,
+          "silhouette": 0.47,
+          "davies_bouldin": 1.05,
+          "stability_ari": 0.94,
+          "sizes": null,
+          "reason": null
+        },
+        {
+          "k": 3,
+          "eligible": true,
+          "inertia": 103.8,
+          "silhouette": 0.62,
+          "davies_bouldin": 0.71,
+          "stability_ari": 0.97,
+          "sizes": null,
+          "reason": null
+        },
+        {
+          "k": 4,
+          "eligible": true,
+          "inertia": 89.6,
+          "silhouette": 0.51,
+          "davies_bouldin": 0.9,
+          "stability_ari": 0.81,
+          "sizes": null,
+          "reason": null
+        }
+      ],
+      "export_url": null
+    },
+    "filters": {
+      "program": "WAD",
+      "options": [
+        "IT",
+        "CS",
+        "WAD"
+      ]
+    }
+  }
+}

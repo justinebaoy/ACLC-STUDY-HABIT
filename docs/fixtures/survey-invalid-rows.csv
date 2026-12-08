@@ -1,0 +1,7 @@
+program,year_level,study_hours,review_frequency,study_schedule,study_method,study_location,exam_preparation,planning,schedule_adherence,goal_setting,procrastination,digital_distraction,concentration,self_checking,study_consistency
+IT,1st,3.25,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,4,4,5,1,2,4,4,5
+CS,2nd,25,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,5,1,1,5,5,5
+WAD,1st,3.75,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,5,4,2,1,5,5,4
+UNKNOWN,2nd,3.25,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,4,5,5,1,2,4,5,5
+CS,1st,3.5,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,5,4,5,1,1,5,5,5
+IT,1st,3.25,Daily or almost daily,Fixed regular schedule,Practice exercises or coding,Library,More than seven days before,4,4,5,1,2,4,4,5
