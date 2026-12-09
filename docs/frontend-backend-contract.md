@@ -36,14 +36,16 @@ All pages receive a `page` object with `environment` (`test` or `research`), `si
 
 ### Report object
 
-- `id`, `dataset_id`, `analysis_id`, `questionnaire_version`, `approved_at` and `overall_valid_n` identify the snapshot. A draft preview uses `null` for `id` and `approved_at`.
+- `id`, `dataset_id`, `analysis_id`, `questionnaire_version`, `approved_at` and `overall_valid_n` identify the snapshot. A draft preview uses `null` for `id` and `approved_at`. The released report uses `null` for `overall_valid_n` if the overall count is suppressed.
 - `scope` has `{program, valid_n, suppressed}`. `program` is `null` for the overall report. For a suppressed scope, use `valid_n: null` and no scoped values.
 - `summary` has `study_hours_mean`, `study_hours_median`, and `distributions`. Each distribution has `{label, categories}`. Each category is `{label, count, percent, suppressed}`. Both numbers are `null` for a suppressed category. Numeric percentages go from 0 to 100.
-- `groups` has `{status, selected_k, note, rows}`. Status is `selected` or `inconclusive`. Each row has `{id, label, count, percent, suppressed}`. Percent is the share of valid responses in the selected scope. Inconclusive and fully suppressed scopes have no group rows. Use `note` to explain the outcome; show a short privacy message for suppression.
-- `metrics` is the overall list of candidate metrics summarized in the analysis context. It contains no row-level assignments. If showing candidate group sizes would reveal protected counts, return `null` for those sizes in the approved snapshot. `export_url` is a server-supplied URL or `null` when export is unavailable.
+- `groups` has `{status, selected_k, note, rows}` with optional `suppressed` on the released report. Status is `selected` or `inconclusive`. Each row has `{id, label, count, percent, suppressed}`. Percent is the share of valid responses in the selected scope. Inconclusive and suppressed group breakdowns have no group rows. Show the explanation from `note`.
+- `metrics` is the overall list of candidate metrics summarized in the analysis context. It contains no row-level assignments. A released candidate has `sizes: null` and `sizes_suppressed: true` when the size array is withheld. If `sizes` is `null` for another reason, show the unavailable state. `export_url` is a server-supplied URL or `null` when export is unavailable.
 - A selected draft can include `group_profiles` with `{id, label, summary}` entries. Each summary holds original-unit study hours and distributions for that group. This field is for researcher review.
 
 An export can include multiple report sections in one CSV. Use columns `section,metric,category,program,count,percent,value,status`, no identifiers for survey respondents, and empty numeric cells with `status=suppressed` when applicable. Use the values displayed for the chosen snapshot and scope, including its approved rounding and disclosure decisions.
+
+The dashboard and CSV use the same release projection. It rounds percentages to one decimal place, study hours to two, and evaluation metrics to three. If any program has one to four responses, program counts and scoped results are withheld together. If a distribution or group breakdown has a protected cell anywhere among the scopes, the matching breakdown is withheld across scopes so subtraction cannot recover the cell. Group labels and candidate size arrays are withheld when they would expose protected group figures.
 
 ## Working independently
 

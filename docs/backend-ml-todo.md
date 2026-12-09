@@ -43,10 +43,10 @@
 
 ## B5 · Serve approved dashboards and CSVs safely
 
-- [ ] Build `/` from the latest approved snapshot and the permitted program filter. Return the agreed empty state if nothing is approved. Use the selected program's denominator and show the overall candidate metrics separately. Compute all program shares from the fixed overall assignments.
-- [ ] Apply the approved small-count rule before constructing dashboard or export data. Use the proposal's working threshold of fewer than five through testing. A suppressed cell carries `null` for both count and percentage. Use a neutral group ID when a label would disclose a protected statistic. Check complementary disclosure across program views, totals and group sizes. When the remaining values allow reconstruction, suppress the complementary values or omit that breakdown. Keep raw rows and individual assignments out of rendered HTML, chart data, public logs and CSVs.
-- [ ] Implement `/report.csv` using the same approved values, scope, rounding and suppression as the dashboard. Validate `report_id` and return 409 with a link to the latest dashboard if it is stale. Reject invalid program filters with a user-safe message and a way back to the overall report. Verify that the research export requires authorized access and that the test export reads only mock data.
-- [ ] **Done when** chart context, table and CSV agree for each scope, protected counts cannot be inferred, and public views and exports are available only in the mock phase.
+- [x] Build `/` from the latest approved snapshot and the permitted program filter. Return the empty state if nothing is approved. Use the selected program's denominator and show the overall candidate metrics separately. Use the groups already assigned by the approved run in each program scope.
+- [x] Apply the proposal's working threshold of fewer than five before rendering or exporting. Withhold matching whole breakdowns across scopes when a protected cell would otherwise be recoverable by subtraction. Withhold labels and candidate sizes when they disclose protected group information. Suppressed cells carry `null` for count and percentage.
+- [x] Implement `/report.csv` using the same release projection as the dashboard. Return 409 with a link to the latest dashboard for a stale report ID. Reject invalid filters with a link back to the overall dashboard. Require researcher access for both routes in research mode.
+- [x] **Verified** dashboard and CSV parity, complementary scope suppression, stale-export handling, and research-only access with synthetic snapshots on the test database. Test writes were rolled back. Shared-template and rendered-chart checks remain in B6.
 
 ## B6 · Integrate, deploy and prepare the defense dataset
 

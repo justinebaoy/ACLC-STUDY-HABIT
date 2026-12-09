@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Approved study habits findings</title>
+<h1>Approved study habits findings</h1>
+{% if page.environment == "test" %}<p>Mock data</p>{% endif %}
+{% if page.signed_in %}
+<a href="/research">Researcher workspace</a>
+{% else %}
+<a href="/login">Researcher sign-in</a>
+{% endif %}
+{% if report is none %}
+<p>No approved report yet.</p>
+{% else %}
+<p>Dataset {{ report.dataset_id }} · Questionnaire {{ report.questionnaire_version }}</p>
+<p>Approved <time datetime="{{ report.approved_at }}">{{ report.approved_at[:10] }}</time></p>
+<form method="get" action="/">
+  <label>Program
+    <select name="program">
+      <option value="">All programs</option>
+      {% for program in filters.options %}
+      <option value="{{ program }}" {% if filters.program == program %}selected{% endif %}>{{ program }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">Apply</button>
+</form>
+{% if report.export_url %}<p><a href="{{ report.export_url }}">Download report CSV</a></p>{% endif %}
+<h2>{{ report.scope.program or "All programs" }}</h2>
+{% if report.scope.suppressed %}
+<p>This breakdown is hidden to protect respondents.</p>
+{% else %}
+<dl>
+  <dt>Valid responses</dt><dd>{{ report.scope.valid_n }}</dd>
+  <dt>Mean study hours/day</dt><dd>{{ report.summary.study_hours_mean if report.summary.study_hours_mean is not none else "Unavailable" }}</dd>
+  <dt>Median study hours/day</dt><dd>{{ report.summary.study_hours_median if report.summary.study_hours_median is not none else "Unavailable" }}</dd>
+</dl>
+{% endif %}
+{% if report.groups.note %}<p>{{ report.groups.note }}</p>{% endif %}
+{% if report.groups.rows %}
+<table>
+  <caption>Approved group distribution</caption>
+  <thead><tr><th>Group</th><th>Count</th><th>Percentage</th></tr></thead>
+  <tbody>
+  {% for group in report.groups.rows %}
+    <tr><th scope="row">{{ group.label }}</th>
+      {% if group.suppressed %}<td colspan="2">Suppressed</td>
+      {% else %}<td>{{ group.count }}</td><td>{% if group.percent is none %}Unavailable{% else %}{{ group.percent }}%{% endif %}</td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% for distribution in report.summary.distributions %}
+<table>
+  <caption>{{ distribution.label }}</caption>
+  <thead><tr><th>Response</th><th>Count</th><th>Percentage</th></tr></thead>
+  <tbody>
+  {% for category in distribution.categories %}
+    <tr><th scope="row">{{ category.label }}</th>
+      {% if category.suppressed %}<td colspan="2">Suppressed</td>
+      {% else %}<td>{{ category.count }}</td><td>{{ category.percent if category.percent is not none else "Unavailable" }}{% if category.percent is not none %}%{% endif %}</td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endfor %}
+{% if report.metrics %}
+<table>
+  <caption>Overall clustering evaluation</caption>
+  <thead><tr><th>Groups</th><th>Inertia</th><th>Silhouette</th><th>Davies–Bouldin</th><th>Mean stability (ARI)</th><th>Group sizes</th><th>Note</th></tr></thead>
+  <tbody>
+  {% for candidate in report.metrics %}
+    <tr><th scope="row">{{ candidate.k }}</th>
+    {% for value in [candidate.inertia, candidate.silhouette, candidate.davies_bouldin, candidate.stability_ari] %}
+    <td>{{ value if value is not none else "Unavailable" }}</td>
+    {% endfor %}
+    <td>{% if candidate.sizes %}{{ candidate.sizes|join(", ") }}{% elif candidate.sizes_suppressed %}Suppressed{% else %}Unavailable{% endif %}</td>
+    <td>{{ candidate.reason or "" }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endif %}
+</html>

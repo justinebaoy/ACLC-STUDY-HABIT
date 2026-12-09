@@ -1,6 +1,6 @@
 # Frontend implementation runbook
 
-Complete F1 through F5 in order. Run each section's checks before moving on. Start with the fixture preview. The backend has sign-in, workspace, import, analysis review, and approval routes. The live dashboard and CSV export are still backend integration work.
+Complete F1 through F5 in order. Run each section's checks before moving on. Start with the fixture preview. The backend has sign-in, workspace, import, analysis review, approval, dashboard, and CSV routes. Use the real routes for F5 once this backend branch is available in your checkout.
 
 Use [DESIGN.md](../DESIGN.md) for tokens, components, and report states. Use the [design brief](design-brief.md) for screen order and the [handoff contract](frontend-backend-contract.md) for paths and data. Use [pages.json](fixtures/pages.json) as the fixture input. Keep fixture payloads out of the production app.
 

@@ -7,6 +7,7 @@ from jinja2 import ChoiceLoader, FileSystemLoader
 
 from app.access import access
 from app.imports import imports
+from app.published_reports import published
 from app.run_review import run_review
 
 
@@ -49,6 +50,7 @@ def create_app() -> Flask:
     app.register_blueprint(access)
     app.register_blueprint(imports)
     app.register_blueprint(run_review)
+    app.register_blueprint(published)
 
     @app.get("/health")
     def health():
