@@ -12,15 +12,15 @@ Copy-Item .env.example .env
 uv run python -m unittest discover -s tests -v
 ```
 
-Fill in `.env` with your **test** Supabase project settings and a local session secret. For the initial process check, the tests supply their own dummy settings and run offline.
+Fill in `.env` with the **single Supabase project's** settings and a local session secret. Start in `test` mode with mock data. Before the collected CSV is imported, follow the [cutover checklist](docs/backend-ml-todo.md#b6--integrate-deploy-and-prepare-the-defense-dataset). Keep using the local fixture preview for mock work after cutover. The startup tests supply dummy settings and run offline.
 
 | Setting | Value for local integration |
 | --- | --- |
 | `APP_ENVIRONMENT` | `test` |
 | `SECRET_KEY` | A randomly generated value, for example from `uv run python -c "import secrets; print(secrets.token_hex(32))"` |
-| `DATABASE_URL` | Test project PostgreSQL connection string |
-| `SUPABASE_URL` | Test project API URL |
-| `SUPABASE_PUBLISHABLE_KEY` | Test project publishable key |
+| `DATABASE_URL` | Supabase project PostgreSQL connection string |
+| `SUPABASE_URL` | Supabase project API URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Supabase project publishable key |
 
 With the settings in place, start the server:
 

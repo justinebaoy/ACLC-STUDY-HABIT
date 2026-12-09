@@ -8,11 +8,11 @@ web
 
 ## Stack
 
-Flask and Jinja with CSS, JavaScript and Chart.js. Python analytics use pandas and scikit-learn. Supabase provides PostgreSQL and researcher sign-in. Render hosts separate test and research deployments of the same app.
+Flask and Jinja with CSS, JavaScript and Chart.js. Python analytics use pandas and scikit-learn. One Supabase project provides PostgreSQL and researcher sign-in. One Render service hosts the app through mock testing and the research phase.
 
 ## Users
 
-Researchers import survey data, review exclusions and analysis, and approve reports. Panelists see the approved findings dashboard first during the December 15 defense. The research team presents collected results from the restricted deployment. Visitors to the test deployment can view mock aggregate findings.
+Researchers import survey data, review exclusions and analysis, and approve reports. Panelists see the approved findings dashboard first during the December 15 defense. Researchers sign in to present collected results. Public visitors can view mock aggregate findings before cutover.
 
 ## Product Purpose
 
@@ -20,7 +20,7 @@ Turn anonymous study-habits survey responses into reproducible descriptive summa
 
 ## Operating Context
 
-Researchers collect responses outside the application and upload them from a standardized CSV. The same import workflow serves mock and collected data. The test deployment uses mock data. The restricted deployment contains actual responses and supports the final defense. An approved aggregate report remains current while researchers work on a replacement.
+Researchers collect responses outside the application and upload them from a standardized CSV. The same import workflow serves mock and collected data. At cutover, end public mock testing and clear the mock records and report before importing collected responses in researcher-only mode. During either phase, an approved aggregate report remains current while researchers work on a replacement.
 
 ## Capabilities and Constraints
 

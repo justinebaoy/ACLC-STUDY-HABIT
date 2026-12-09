@@ -4,7 +4,7 @@ The approved findings dashboard is the first screen for panelists at the defense
 
 ## First viewport
 
-- Put the dashboard title, dataset reference, and approval date above the findings. In the test deployment, place **Mock data** where it stays visible during the walkthrough.
+- Put the dashboard title, dataset reference, and approval date above the findings. In test mode, place **Mock data** where it stays visible during the walkthrough.
 - Place the program selector above the comparison it changes. Keep the selected program and its valid-response count next to the numbers being read.
 - Lead with the valid-response count, study-hours summary, and either group distribution or a plain-language inconclusive result. Show distribution labels and units on the chart, with a nearby data table.
 - Place the supporting study-habit distributions and model metrics below the first findings. Keep export near the report controls. The approved report and the researcher workspace use the same component vocabulary.

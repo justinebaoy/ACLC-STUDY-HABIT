@@ -20,7 +20,7 @@ All routes are GET unless marked POST. Paths are lower case. IDs are opaque stri
 | `/runs/<run_id>` | `templates/analysis_review.html` | Optional `k` previews an eligible candidate. Shows descriptive results, metrics and usable candidate profiles before approval. |
 | `POST /runs/<run_id>/approve` | Publish the reviewed snapshot | `csrf_token`, `decision` (`selected` or `inconclusive`), optional `selected_k`, and required `rationale`. `selected_k` is required for a selected outcome and must be eligible for this run. |
 
-Return 404 for unknown IDs. Require sign-in on researcher pages and on the research deployment's dashboard and exports. An authenticated account without access receives 403. On preview or draft validation errors, return 422. A pending or failed run never replaces the approved report. The frontend may use an ordinary page reload to refresh a running analysis.
+Return 404 for unknown IDs. Require researcher sign-in on researcher pages and, in research mode, on the dashboard and exports. An authenticated account without access receives 403. If the configured mode and database phase disagree or the phase cannot be checked, return a generic 503 before serving or accepting project data. On preview or draft validation errors, return 422. A pending or failed run never replaces the approved report. The frontend may use an ordinary page reload to refresh a running analysis.
 
 ## Template data
 

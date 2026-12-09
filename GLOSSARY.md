@@ -8,9 +8,14 @@ The study analyzes survey responses and reports study-habit patterns across sele
 
 An aggregate study-habits report that a researcher has approved for viewing by its intended audience.
 
-### Test report
+**Mock report**:
+An aggregate report based on synthetic survey responses for development and testing.
 
-An aggregate report based on mock responses for development and testing.
+**Research report**:
+An aggregate report based on collected study responses.
+
+**Cutover**:
+The one-time move from testing with synthetic responses to working with collected study responses.
 
 ### Dataset version
 

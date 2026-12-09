@@ -1,6 +1,6 @@
 # Mock survey and page data
 
-All records here are synthetic. Use them in local development and in the public test deployment. The collected study CSV belongs in the restricted research deployment.
+All records here are synthetic. Use them in the local fixture preview and in the hosted app during mock testing. After cutover, keep using the local preview for synthetic data and use the restricted hosted app for the collected study CSV.
 
 | Fixture | What to verify |
 | --- | --- |

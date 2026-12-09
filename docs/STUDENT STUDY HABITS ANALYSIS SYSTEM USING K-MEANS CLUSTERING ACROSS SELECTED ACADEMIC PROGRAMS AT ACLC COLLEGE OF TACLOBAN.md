@@ -165,9 +165,9 @@ percentage of respondents in each group and the total number of valid responses 
 
 # **Phase 5: System Development** 
 
-The prototype will use one Python Flask application hosted on Render and served by Gunicorn. Flask will serve pages built with Jinja templates, CSS, JavaScript and Chart.js and run the analysis with pandas and scikit-learn. Supabase PostgreSQL will store the data, and Supabase Auth will handle researcher sign-in. Both deployments will use one GitHub repository and separate deployment settings and database credentials. Keep database credentials and privileged keys on the server. Check researcher permissions in Flask and restrict access to research tables with database permissions and row-level policies where those tables are exposed through Supabase. Store study CSV files outside the code repository and keep survey responses out of public logs and error messages. Apply the same small-group safeguards to dashboard charts and exports. 
+The prototype will use one Python Flask application hosted on Render and served by Gunicorn. Flask will serve pages built with Jinja templates, CSS, JavaScript and Chart.js and run the analysis with pandas and scikit-learn. One Supabase project will provide PostgreSQL for storage and Supabase Auth for researcher sign-in. Keep database credentials and privileged keys on the server. Check researcher permissions in Flask and restrict access to research tables with database permissions and row-level policies where those tables are exposed through Supabase. Store study CSV files outside the code repository and keep survey responses out of public logs and error messages. Apply the same small-group safeguards to dashboard charts and exports.
 
-The test and restricted research deployments will run the same application with separate Supabase projects. Researchers will use mock data to develop and test the system, including the public test dashboard. Once the school approves the storage and processing arrangements and the collected responses are ready, researchers will import the study CSV into the restricted deployment using the same template and review process. For the final defense, researchers will use that deployment to present the analysis and aggregate reports based on the collected responses. 
+Researchers will develop and test the system with mock data, including a public test dashboard. Once mock testing is complete, the collected responses are ready, and the school has approved storage and processing, researchers will end public access, clear the mock records and reports, and verify researcher-only access. They will then import the collected CSV into the same application using the existing template and review process. At the final defense, researchers will sign in to present aggregate findings from the collected responses.
 
 9 
 
@@ -264,7 +264,7 @@ Study Habits Dashboard ·Approved report · Dataset version<br>Program filter ·
 
 **Figure 2. Proposed dashboard layout.** 
 
-The database will contain imported responses, academic program information, researcher profiles, analysis runs and aggregate reports. Each analysis run will record its dataset and questionnaire versions, settings, library versions and evaluation results. Each dashboard will show its latest approved report. The test dashboard will show results from mock data, and the researchers will use the restricted dashboard to present results from the collected survey responses at the final defense. 
+The database will contain imported responses, academic program information, researcher profiles, analysis runs and aggregate reports. Each analysis run will record its dataset and questionnaire versions, settings, library versions and evaluation results. The dashboard will show the latest approved report for the current phase. It will show mock results during testing and aggregate findings from the collected responses during the restricted research phase.
 
 # **X. Timeline** 
 
