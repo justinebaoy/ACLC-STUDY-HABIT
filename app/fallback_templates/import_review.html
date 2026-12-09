@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Review survey import</title>
+<h1>Review survey import</h1>
+{% if page.environment == "test" %}<p>Mock data</p>{% endif %}
+{% for notice in page.notices %}<p role="{{ 'alert' if notice.kind == 'error' else 'status' }}">{{ notice.text }}</p>{% endfor %}
+<p>{{ import_review.filename }} · Questionnaire {{ import_review.questionnaire_version }}</p>
+<ul>
+  <li>Submitted: {{ import_review.total_rows }}</li>
+  <li>Accepted: {{ import_review.accepted_rows }}</li>
+  <li>Excluded: {{ import_review.excluded_rows }}</li>
+</ul>
+{% if import_review.issues %}
+<table>
+  <caption>Row issues</caption>
+  <thead><tr><th>Row</th><th>Field</th><th>Severity</th><th>Reason</th></tr></thead>
+  <tbody>
+  {% for issue in import_review.issues %}
+    <tr><td>{{ issue.row }}</td><td>{{ issue.field }}</td><td>{{ issue.severity }}</td><td>{{ issue.message }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% if import_review.can_confirm %}
+<form method="post" action="/imports/{{ import_review.id }}/confirm">
+  <input type="hidden" name="csrf_token" value="{{ page.csrf_token }}">
+  {% if import_review.excluded_rows %}
+  <label><input type="checkbox" name="confirm_exclusions" {% if confirmation.acknowledged %}checked{% endif %} required> I acknowledge the excluded rows.</label>
+  <label>Exclusion note <textarea name="exclusion_note" maxlength="2000" required>{{ confirmation.note }}</textarea></label>
+  {% endif %}
+  <button type="submit">Save dataset</button>
+</form>
+{% elif import_review.accepted_rows == 0 %}
+<p>Upload a corrected CSV with at least one eligible response.</p>
+{% endif %}
+<p><a href="/research">Return to workspace</a></p>
+</html>

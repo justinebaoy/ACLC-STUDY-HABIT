@@ -1,5 +1,5 @@
 import json
-from contextlib import closing
+from contextlib import closing, contextmanager
 from http.client import HTTPException, HTTPSConnection
 from secrets import compare_digest, token_urlsafe
 from urllib.parse import urlsplit
@@ -53,7 +53,7 @@ def _membership_is_active(db, researcher_id: UUID) -> bool:
     return row == (True,)
 
 
-def _page(*, signed_in: bool) -> dict:
+def page_context(*, signed_in: bool) -> dict:
     token = session.get("csrf_token")
     if token is None:
         token = session["csrf_token"] = token_urlsafe(32)
@@ -65,7 +65,7 @@ def _page(*, signed_in: bool) -> dict:
     }
 
 
-def _require_csrf() -> None:
+def require_csrf() -> None:
     expected = session.get("csrf_token", "")
     submitted = request.form.get("csrf_token", "")
     if not expected or not compare_digest(expected.encode(), submitted.encode()):
@@ -73,7 +73,7 @@ def _require_csrf() -> None:
 
 
 @access.after_request
-def _prevent_caching(response):
+def prevent_caching(response):
     response.cache_control.no_store = True
     return response
 
@@ -81,9 +81,9 @@ def _prevent_caching(response):
 @access.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "GET":
-        return render_template("signin.html", page=_page(signed_in=False), form={"email": "", "error": None})
+        return render_template("signin.html", page=page_context(signed_in=False), form={"email": "", "error": None})
 
-    _require_csrf()
+    require_csrf()
     email = request.form.get("email", "").strip()
     password = request.form.get("password", "")
     researcher_id = None
@@ -102,51 +102,67 @@ def login():
 
     return render_template(
         "signin.html",
-        page=_page(signed_in=False),
+        page=page_context(signed_in=False),
         form={"email": email, "error": "Sign-in failed. Check your email and password."},
     ), 422
 
 
 @access.post("/logout")
 def logout():
-    _require_csrf()
+    require_csrf()
     session.clear()
     return redirect(url_for("access.login"), code=303)
 
 
-@access.get("/research")
-def research():
+@contextmanager
+def researcher_database():
     researcher_id = session.get("researcher_id")
     if researcher_id is None:
-        return redirect(url_for("access.login"), code=303)
+        abort(redirect(url_for("access.login"), code=303))
 
+    researcher_id = UUID(researcher_id)
     with connect_database() as db:
-        if not _membership_is_active(db, UUID(researcher_id)):
+        if not _membership_is_active(db, researcher_id):
             abort(403)
-        datasets = [
-            {
-                "id": str(dataset_id),
-                "label": f"Dataset {str(dataset_id)[:8]}",
-                "valid_rows": count,
-                "questionnaire_version": version,
-            }
-            for dataset_id, count, version in db.execute(
-                """
-                SELECT id, accepted_count, questionnaire_version
-                FROM study_habits.datasets ORDER BY confirmed_at DESC, id DESC LIMIT 20
-                """
-            ).fetchall()
-        ]
-        runs = [
-            {"id": str(run_id), "dataset_id": str(dataset_id), "status": status, "label": f"Run {str(run_id)[:8]}"}
-            for run_id, dataset_id, status in db.execute(
-                """
-                SELECT id, dataset_id, status
-                FROM study_habits.analysis_runs ORDER BY started_at DESC, id DESC LIMIT 20
-                """
-            ).fetchall()
-        ]
+        yield db, researcher_id
+
+
+def render_workspace(db, *, form_error=None, upload_version=""):
+    datasets = [
+        {
+            "id": str(dataset_id),
+            "label": f"Dataset {str(dataset_id)[:8]}",
+            "valid_rows": count,
+            "questionnaire_version": version,
+        }
+        for dataset_id, count, version in db.execute(
+            """
+            SELECT id, accepted_count, questionnaire_version
+            FROM study_habits.datasets ORDER BY confirmed_at DESC, id DESC LIMIT 20
+            """
+        ).fetchall()
+    ]
+    runs = [
+        {"id": str(run_id), "dataset_id": str(dataset_id), "status": status, "label": f"Run {str(run_id)[:8]}"}
+        for run_id, dataset_id, status in db.execute(
+            """
+            SELECT id, dataset_id, status
+            FROM study_habits.analysis_runs ORDER BY started_at DESC, id DESC LIMIT 20
+            """
+        ).fetchall()
+    ]
 
     return render_template(
-        "workspace.html", page=_page(signed_in=True), datasets=datasets, runs=runs, form_error=None
+        "workspace.html",
+        page=page_context(signed_in=True),
+        datasets=datasets,
+        runs=runs,
+        form_error=form_error,
+        upload_version=upload_version,
     )
+
+
+@access.get("/research")
+def research():
+    with researcher_database() as (db, _):
+        return render_workspace(db)

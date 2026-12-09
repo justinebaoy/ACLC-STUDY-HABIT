@@ -6,6 +6,7 @@ from flask import Flask
 from jinja2 import ChoiceLoader, FileSystemLoader
 
 from app.access import access
+from app.imports import imports
 
 
 REQUIRED_SETTINGS = (
@@ -45,6 +46,7 @@ def create_app() -> Flask:
         FileSystemLoader(project_root / "app" / "fallback_templates"),
     ])
     app.register_blueprint(access)
+    app.register_blueprint(imports)
 
     @app.get("/health")
     def health():
