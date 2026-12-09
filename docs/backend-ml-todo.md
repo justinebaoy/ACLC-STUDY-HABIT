@@ -35,10 +35,11 @@
 
 ## B4 · Expose review and approval
 
-- [ ] Wire POST `/datasets/<dataset_id>/runs` and GET `/runs/<run_id>` to the states `running`, `complete` and `failed`. Store safe failure messages and support a retry as a new run on the same dataset. If the initial analysis runs inside the request, time it with the intended sample size in the test deployment before relying on it for the defense.
-- [ ] Render the agreed candidate fields and the requested eligible preview at `?k=<k>`. Keep metrics separate from the final interpretation. The researcher chooses a defensible solution or records an inconclusive result. Validate a completed run, required rationale, and eligible `selected_k` if the decision is `selected`.
-- [ ] Implement POST `/runs/<run_id>/approve` using [ADR 0002](adr/0002-publish-approved-report-snapshots.md). Save the approved aggregate snapshot and advance the current pointer in one transaction. A repeat approval returns the existing snapshot without republishing it. An unapproved run, failed analysis or failed approval leaves the current pointer alone.
-- [ ] **Done when** a second analysis remains a draft until approval, an invalid `selected_k` returns 422, and a completed inconclusive analysis can produce a report with descriptive results.
+- [x] Wire POST `/datasets/<dataset_id>/runs` and GET `/runs/<run_id>` to the states `running`, `complete` and `failed`. Store safe failure messages and support a retry as a new run on the same dataset.
+- [x] Render the candidate fields and the requested eligible preview at `?k=<k>`. Keep metrics separate from the final interpretation. Validate a completed run, required rationale, and eligible `selected_k` for a selected outcome.
+- [x] Implement POST `/runs/<run_id>/approve` using [ADR 0002](adr/0002-publish-approved-report-snapshots.md). Save the private aggregate snapshot and advance the current pointer in one transaction. Repeat approval leaves the current pointer as it is. The snapshot stores overall and program scopes for B5 to apply disclosure protection before delivery.
+- [x] **Verified** a second run stays a draft until approval, an invalid `selected_k` returns 422, and a completed inconclusive run produces a descriptive report. A forced pointer update failure rolled back the snapshot insert. Reapproving an older run left the newer report current.
+- [ ] Time an analysis with 150 synthetic responses on the Render test deployment before relying on synchronous analysis for the defense. One local Flask test-client request against Supabase took 4.21 seconds and produced a complete run. The local check used one open database connection and excluded HTTP transport to Render.
 
 ## B5 · Serve approved dashboards and CSVs safely
 

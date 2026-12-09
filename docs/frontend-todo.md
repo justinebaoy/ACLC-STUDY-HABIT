@@ -1,6 +1,6 @@
 # Frontend implementation runbook
 
-Complete F1 through F5 in order. Run each section's checks before moving on. Start with the fixture preview. Main already has sign-in, workspace, and import routes. Analysis review, approval, the live dashboard, and CSV export are still backend integration work.
+Complete F1 through F5 in order. Run each section's checks before moving on. Start with the fixture preview. The backend has sign-in, workspace, import, analysis review, and approval routes. The live dashboard and CSV export are still backend integration work.
 
 Use [DESIGN.md](../DESIGN.md) for tokens, components, and report states. Use the [design brief](design-brief.md) for screen order and the [handoff contract](frontend-backend-contract.md) for paths and data. Use [pages.json](fixtures/pages.json) as the fixture input. Keep fixture payloads out of the production app.
 
@@ -99,7 +99,7 @@ Use [DESIGN.md](../DESIGN.md) for tokens, components, and report states. Use the
 
 ## F4 · Build analysis review and approval
 
-1. [ ] In `analysis_review.html`, show the run and dataset IDs and **Draft**. Use `analysis.status` to choose the next visible action:
+1. [ ] In `analysis_review.html`, show the run and dataset IDs. Show **Draft** until `analysis.approved_report_id` is present, then show the approved report ID and hide approval controls. Use `analysis.status` to choose the next visible action:
 
    | Status | Display |
    | --- | --- |

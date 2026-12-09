@@ -18,12 +18,19 @@
 </form>
 <h2>Recent datasets</h2>
 <ul>
-{% for dataset in datasets %}<li>{{ dataset.label }} · {{ dataset.valid_rows }} responses</li>
+{% for dataset in datasets %}
+<li>
+  {{ dataset.label }} · {{ dataset.valid_rows }} responses
+  <form method="post" action="/datasets/{{ dataset.id }}/runs">
+    <input type="hidden" name="csrf_token" value="{{ page.csrf_token }}">
+    <button type="submit">Run analysis</button>
+  </form>
+</li>
 {% else %}<li>No saved datasets yet.</li>{% endfor %}
 </ul>
 <h2>Recent analysis runs</h2>
 <ul>
-{% for run in runs %}<li>{{ run.label }} · {{ run.status }}</li>
+{% for run in runs %}<li><a href="/runs/{{ run.id }}">{{ run.label }}</a> · {{ run.status }}</li>
 {% else %}<li>No analysis runs yet.</li>{% endfor %}
 </ul>
 </html>
