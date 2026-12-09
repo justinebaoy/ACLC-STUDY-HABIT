@@ -50,6 +50,8 @@
 
 ## B6 · Integrate, deploy and prepare the defense dataset
 
+- [x] Prepare the [Render Blueprint](../render.yaml) with the locked Python environment, Gunicorn, and `/health`. Verified a locked install and Gunicorn health response on Debian with Python 3.14.5.
+- [x] Run the fallback flow over local HTTP against Supabase in test mode. Verified sign-in, missing-column rejection, upload, review, save, analysis, approval, filter, export and logout. One 150-response analysis request took 3.82 seconds on the local Flask server with a reused Supabase connection. All smoke-test writes were rolled back. Run the separate timing check on Render after deployment.
 - [ ] Provide the frontend developer with a working mock deployment, the current route contract and a named test account through a private channel. Integrate the real templates and run the shared [release checks](../TODO.md#joint-release-checks). Record any contract changes and update the fixtures together.
 - [ ] Deploy one Render service against the single Supabase project in `test` mode. Apply migrations and smoke-test sign-in, import, analysis, approval, filtering and export with mock data. Finish mock usability sessions and retain the test evidence before cutover.
 - [ ] Before cutover, confirm school approval for storage and processing, the collected CSV handoff, and the readiness of the restricted access checks. Stop public traffic and all app writes, including local jobs using the hosted credentials. Disconnect local test instances and end tester access. Keep the local fixture preview available for future mock work.
