@@ -1,7 +1,11 @@
 import os
+from datetime import timedelta
 from pathlib import Path
 
 from flask import Flask
+from jinja2 import ChoiceLoader, FileSystemLoader
+
+from app.access import access
 
 
 REQUIRED_SETTINGS = (
@@ -28,8 +32,19 @@ def create_app() -> Flask:
         static_folder=str(project_root / "static"),
     )
     app.config.update(settings)
-    app.config["SESSION_COOKIE_SECURE"] = settings["APP_ENVIRONMENT"] == "research"
-    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    app.config.update(
+        SESSION_COOKIE_SECURE=(
+            settings["APP_ENVIRONMENT"] == "research" or os.environ.get("RENDER") == "true"
+        ),
+        SESSION_COOKIE_SAMESITE="Lax",
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=1),
+        SESSION_REFRESH_EACH_REQUEST=False,
+    )
+    app.jinja_loader = ChoiceLoader([
+        app.jinja_loader,
+        FileSystemLoader(project_root / "app" / "fallback_templates"),
+    ])
+    app.register_blueprint(access)
 
     @app.get("/health")
     def health():
