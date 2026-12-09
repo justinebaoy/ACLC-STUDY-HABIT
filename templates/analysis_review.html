@@ -1,0 +1,379 @@
+{% extends "base.html" %}
+
+{% block title %}Analysis review · Student Study Habits{% endblock %}
+
+{% macro number(value, digits=2) -%}
+{%- if value is none -%}<span class="unavailable">—</span>{%- else -%}{{ ('%.' ~ digits ~ 'f') | format(value) }}{%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+{% set report = analysis.report_preview %}
+{% set candidates = analysis.candidates | default([], true) %}
+{% set sensitivity = analysis.sensitivity | default([], true) %}
+{% set eligible_candidates = candidates | selectattr('eligible') | list %}
+{% set eligible_ks = eligible_candidates | map(attribute='k') | list %}
+{% set selected_available = analysis.preview_k is not none and analysis.preview_k in eligible_ks %}
+{% set requested = requested_k if requested_k is defined else none %}
+{% set profile_available = analysis.preview_k is not none and (requested is none or requested == analysis.preview_k) %}
+{% set approval_values = approval | default(request.form if request.method == 'POST' else {}, true) %}
+{% set current_decision = approval_values.decision if approval_values.decision else ('' if selected_available else 'inconclusive') %}
+
+<header class="page-header page-header--split">
+  <div>
+    <div class="title-row">
+      <h1>Analysis review</h1>
+      <span class="status status-warning">Draft</span>
+    </div>
+    <p class="meta-list">
+      <span>Run <span class="identifier">{{ analysis.id }}</span></span>
+      <span>Dataset <span class="identifier">{{ analysis.dataset_id }}</span></span>
+    </p>
+    <p class="lede">Review descriptive findings, candidate metrics and sensitivity checks before publishing this report.</p>
+  </div>
+  <div class="header-actions">
+    <a class="text-link" href="/">View current approved dashboard</a>
+  </div>
+</header>
+
+{% if analysis.status == 'running' %}
+  <section class="panel" aria-labelledby="running-heading">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">In progress</p>
+        <h2 id="running-heading">Analysis is running</h2>
+      </div>
+      <span class="status status-info">Running</span>
+    </div>
+    <p class="notice notice-info" role="status">The analysis is still running. The current approved report remains available while this run finishes.</p>
+    <p><a class="button button-secondary" href="/runs/{{ analysis.id }}">Refresh status</a></p>
+  </section>
+{% elif analysis.status == 'failed' %}
+  <section class="panel" aria-labelledby="failed-heading">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Needs attention</p>
+        <h2 id="failed-heading">Analysis failed</h2>
+      </div>
+      <span class="status status-error">Failed</span>
+    </div>
+    <p class="notice notice-error" role="alert">{{ analysis.error or 'The analysis could not finish.' }}</p>
+    <p>The current approved report remains available. Retry against the same dataset to start a new run.</p>
+    <form method="post" action="/datasets/{{ analysis.dataset_id }}/runs">
+      <input type="hidden" name="csrf_token" value="{{ page.csrf_token }}">
+      <button class="button" type="submit">Retry analysis</button>
+    </form>
+  </section>
+{% elif analysis.status == 'complete' %}
+  {% if report %}
+    <section class="page-section panel" aria-labelledby="descriptive-heading">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Descriptive preview</p>
+          <h2 id="descriptive-heading">Findings before grouping</h2>
+        </div>
+        <p class="scope-note">
+          {% if report.scope.valid_n is not none %}{{ report.scope.valid_n }} valid responses{% else %}Valid response count unavailable{% endif %}
+        </p>
+      </div>
+
+      <div class="metric-grid metric-grid--compact">
+        <article class="metric-card">
+          <p class="metric-label">Mean study hours/day</p>
+          <p class="metric-value">{{ number(report.summary.study_hours_mean, 2) }}</p>
+        </article>
+        <article class="metric-card">
+          <p class="metric-label">Median study hours/day</p>
+          <p class="metric-value">{{ number(report.summary.study_hours_median, 2) }}</p>
+        </article>
+        <article class="metric-card">
+          <p class="metric-label">Overall valid responses</p>
+          <p class="metric-value">{{ report.overall_valid_n }}</p>
+        </article>
+      </div>
+
+      {% if report.summary.distributions %}
+        <div class="table-stack">
+          {% for distribution in report.summary.distributions %}
+            <div class="table-scroll" role="region" aria-label="{{ distribution.label }} preview data" tabindex="0">
+              <table>
+                <caption>{{ distribution.label }}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Category</th>
+                    <th scope="col" class="num">Responses</th>
+                    <th scope="col" class="num">Share</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for category in distribution.categories %}
+                    <tr>
+                      <th scope="row">{{ category.label }}</th>
+                      <td class="num">
+                        {% if category.suppressed or category.count is none %}<span class="suppressed">Suppressed</span>{% else %}{{ category.count }}{% endif %}
+                      </td>
+                      <td class="num">
+                        {% if category.suppressed or category.percent is none %}<span class="suppressed">Suppressed</span>{% else %}{{ number(category.percent, 1) }}%{% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <section class="page-section panel" aria-labelledby="candidates-heading">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Candidate counts</p>
+        <h2 id="candidates-heading">Candidate profiles</h2>
+      </div>
+      {% if analysis.preview_k is not none %}
+        <span class="status status-info">Previewing k = {{ analysis.preview_k }}</span>
+      {% endif %}
+    </div>
+
+    {% if requested is not none and requested != analysis.preview_k %}
+      <p class="notice notice-info" role="note">The preview has no candidate profile for k = {{ requested }}. The supplied profile describes k = {{ analysis.preview_k }} only.</p>
+    {% endif %}
+
+    {% if candidates %}
+      <div class="table-scroll" role="region" aria-label="Candidate cluster metrics" tabindex="0">
+        <table>
+          <caption>Eligible and ineligible candidate counts from 2 to 8</caption>
+          <thead>
+            <tr>
+              <th scope="col">Groups</th>
+              <th scope="col" class="num">Inertia</th>
+              <th scope="col" class="num">Silhouette</th>
+              <th scope="col" class="num">Davies–Bouldin</th>
+              <th scope="col" class="num">Mean stability (ARI)</th>
+              <th scope="col">Group sizes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for candidate in candidates %}
+              <tr {% if candidate.k == analysis.preview_k %}class="is-current"{% endif %}>
+                <th scope="row">
+                  {% if candidate.eligible %}
+                    <a href="/runs/{{ analysis.id }}?k={{ candidate.k }}">k = {{ candidate.k }}</a>
+                  {% else %}
+                    k = {{ candidate.k }} <span class="status status-neutral">Not eligible</span>
+                  {% endif %}
+                  {% if candidate.k == analysis.preview_k %}<span class="status status-info">Previewing</span>{% endif %}
+                  {% if candidate.reason %}<span class="cell-note">{{ candidate.reason }}</span>{% endif %}
+                </th>
+                <td class="num">{{ number(candidate.inertia, 1) }}</td>
+                <td class="num">{{ number(candidate.silhouette, 2) }}</td>
+                <td class="num">{{ number(candidate.davies_bouldin, 2) }}</td>
+                <td class="num">{{ number(candidate.stability_ari, 2) }}</td>
+                <td>
+                  {% if candidate.sizes is none %}
+                    <span class="suppressed">Suppressed</span>
+                  {% else %}
+                    {{ candidate.sizes | join(' / ') }}
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="empty-note">No candidate profiles were supplied for this run.</p>
+    {% endif %}
+  </section>
+
+  {% if report and profile_available and report.groups.rows %}
+    <section class="page-section panel" aria-labelledby="profile-heading">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Supplied profile</p>
+          <h2 id="profile-heading">Previewed groups for k = {{ analysis.preview_k }}</h2>
+        </div>
+        <span class="status status-neutral">Selected k = {{ report.groups.selected_k }}</span>
+      </div>
+
+      <div class="table-scroll" role="region" aria-label="Previewed group profile" tabindex="0">
+        <table>
+          <caption>Group sizes for the previewed count</caption>
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col" class="num">Responses</th>
+              <th scope="col" class="num">Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for group in report.groups.rows %}
+              <tr>
+                <th scope="row">{{ group.label }}</th>
+                <td class="num">
+                  {% if group.suppressed or group.count is none %}<span class="suppressed">Suppressed</span>{% else %}{{ group.count }}{% endif %}
+                </td>
+                <td class="num">
+                  {% if group.suppressed or group.percent is none %}<span class="suppressed">Suppressed</span>{% else %}{{ number(group.percent, 1) }}%{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if sensitivity %}
+    <section class="page-section panel" aria-labelledby="sensitivity-heading">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Robustness</p>
+          <h2 id="sensitivity-heading">Sensitivity checks</h2>
+        </div>
+        {% if analysis.preview_k is not none %}
+          <p class="scope-note">Configuration comparison for k = {{ analysis.preview_k }}.</p>
+        {% endif %}
+      </div>
+
+      <div class="table-scroll" role="region" aria-label="Sensitivity configuration checks" tabindex="0">
+        <table>
+          <caption>Agreement with the primary clustering (ARI)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Configuration</th>
+              <th scope="col" class="num">ARI</th>
+              <th scope="col">Group sizes</th>
+              <th scope="col">Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in sensitivity %}
+              <tr>
+                <th scope="row">{{ row.configuration }}</th>
+                <td class="num">{{ number(row.ari, 2) }}</td>
+                <td>
+                  {% if row.sizes is none %}
+                    <span class="suppressed">Suppressed</span>
+                  {% else %}
+                    {{ row.sizes | join(' / ') }}
+                  {% endif %}
+                </td>
+                <td>{{ row.note or '—' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+
+  <section class="page-section panel" aria-labelledby="approval-heading">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Publish</p>
+        <h2 id="approval-heading">Approve report</h2>
+      </div>
+      <span class="status status-warning">Draft</span>
+    </div>
+
+    {% if approval_values.error %}
+      <p class="notice notice-error" role="alert">{{ approval_values.error }}</p>
+    {% endif %}
+
+    <p class="notice notice-info" role="note">Approval replaces the current dashboard with this snapshot. The previous report stays visible until this approval succeeds.</p>
+
+    <form class="form-stack" method="post" action="/runs/{{ analysis.id }}/approve" data-approval-form>
+      <input type="hidden" name="csrf_token" value="{{ page.csrf_token }}">
+
+      <fieldset class="decision-group">
+        <legend>Report decision</legend>
+
+        <div class="choice-card {{ 'is-disabled' if not selected_available else '' }}">
+          <input id="decision-selected" type="radio" name="decision" value="selected" {% if current_decision == 'selected' %}checked{% endif %} {% if not selected_available %}disabled aria-describedby="selected-help"{% endif %} required>
+          <label for="decision-selected">
+            <span class="choice-title">Use selected groups</span>
+            <span class="choice-detail">
+              {% if selected_available %}
+                Publish the reviewed groups for k = {{ analysis.preview_k }}.
+              {% else %}
+                <span id="selected-help">Select an eligible candidate from the table above before approving groups.</span>
+              {% endif %}
+            </span>
+          </label>
+        </div>
+
+        {% if eligible_candidates and current_decision != 'inconclusive' %}
+          <div class="field field--inline">
+            <label for="selected_k">Selected group count</label>
+            <select id="selected_k" name="selected_k">
+              {% for candidate in eligible_candidates %}
+                <option value="{{ candidate.k }}" {% if (approval_values.selected_k and approval_values.selected_k | string == candidate.k | string) or (not approval_values.selected_k and candidate.k == analysis.preview_k) %}selected{% endif %}>k = {{ candidate.k }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% elif eligible_candidates %}
+          <div class="field field--inline">
+            <label for="selected_k">Selected group count</label>
+            <select id="selected_k" name="selected_k" disabled>
+              {% for candidate in eligible_candidates %}
+                <option value="{{ candidate.k }}" {% if candidate.k == analysis.preview_k %}selected{% endif %}>k = {{ candidate.k }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        {% endif %}
+
+        <div class="choice-card">
+          <input id="decision-inconclusive" type="radio" name="decision" value="inconclusive" {% if current_decision == 'inconclusive' %}checked{% endif %} required>
+          <label for="decision-inconclusive">
+            <span class="choice-title">Report inconclusive clustering</span>
+            <span class="choice-detail">Publish the descriptive findings and the explanation that no clear groups were found.</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="rationale">Rationale</label>
+        <textarea id="rationale" name="rationale" maxlength="2000" required aria-describedby="rationale-help">{{ approval_values.rationale or '' }}</textarea>
+        <p class="field-help" id="rationale-help">Record the evidence behind this decision for the study record. Up to 2,000 characters.</p>
+      </div>
+
+      <div class="form-actions">
+        <button class="button" type="submit">Approve report</button>
+        <a class="text-link" href="/">Keep current dashboard</a>
+      </div>
+    </form>
+  </section>
+{% else %}
+  <section class="panel" aria-labelledby="unknown-heading">
+    <h2 id="unknown-heading">Analysis status unavailable</h2>
+    <p>This run has an unrecognized status. Return to the workspace and open the run again.</p>
+    <p><a class="button button-secondary" href="/research">Return to workspace</a></p>
+  </section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if analysis.status == 'complete' %}
+  <script>
+    (function () {
+      var form = document.querySelector('[data-approval-form]');
+      if (!form) return;
+      var selected = form.querySelector('input[name="decision"][value="selected"]');
+      var radios = form.querySelectorAll('input[name="decision"]');
+      var select = form.querySelector('#selected_k');
+
+      function syncSelectedCount() {
+        if (!select) return;
+        select.disabled = !(selected && selected.checked);
+      }
+
+      for (var i = 0; i < radios.length; i += 1) {
+        radios[i].addEventListener('change', syncSelectedCount);
+      }
+      syncSelectedCount();
+    })();
+  </script>
+{% endif %}
+{% endblock %}
