@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.venv/
+.uv-cache/
+__pycache__/
+*.py[cod]
+*.csv
+!docs/survey-import-template.csv
+!docs/fixtures/*.csv
