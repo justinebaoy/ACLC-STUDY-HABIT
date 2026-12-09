@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Review survey import · Student Study Habits{% endblock %}
+
+{% block content %}
+{% set confirmation_values = confirmation | default({'acknowledged': false, 'note': ''}, true) %}
+
+<header class="page-header">
+  <p class="eyebrow">Import review</p>
+  <h1>Review survey import</h1>
+  <p class="meta-list">
+    <span>File <span class="identifier">{{ import_review.filename }}</span></span>
+    <span>Questionnaire <span class="identifier">{{ import_review.questionnaire_version }}</span></span>
+  </p>
+  <p class="lede">Check the accepted row count and every exclusion before saving this dataset version.</p>
+</header>
+
+<div class="metric-grid metric-grid--compact">
+  <article class="metric-card">
+    <p class="metric-label">Submitted rows</p>
+    <p class="metric-value">{{ import_review.total_rows }}</p>
+  </article>
+  <article class="metric-card">
+    <p class="metric-label">Accepted rows</p>
+    <p class="metric-value metric-value--positive">{{ import_review.accepted_rows }}</p>
+  </article>
+  <article class="metric-card">
+    <p class="metric-label">Excluded rows</p>
+    <p class="metric-value {{ 'metric-value--warning' if import_review.excluded_rows else '' }}">{{ import_review.excluded_rows }}</p>
+  </article>
+</div>
+
+<section class="page-section panel" aria-labelledby="issues-heading">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Row checks</p>
+      <h2 id="issues-heading">Issues found</h2>
+    </div>
+    {% if import_review.issues %}
+      <p class="scope-note">Excluded rows need a corrected CSV. Warning rows are accepted but need manual review.</p>
+    {% endif %}
+  </div>
+
+  {% if import_review.issues %}
+    <div class="table-scroll" role="region" aria-label="Import row issues" tabindex="0">
+      <table>
+        <caption>Issues by CSV row</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="num">Row</th>
+            <th scope="col">Field</th>
+            <th scope="col">Severity</th>
+            <th scope="col">Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in import_review.issues %}
+            <tr>
+              <td class="num">{{ issue.row }}</td>
+              <th scope="row"><span class="identifier">{{ issue.field }}</span></th>
+              <td>
+                <span class="status {{ 'status-error' if issue.severity == 'error' else 'status-warning' }}">
+                  {{ 'Error' if issue.severity == 'error' else 'Warning' }}
+                </span>
+              </td>
+              <td>{{ issue.message }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-note">No row issues were found. Every submitted row is eligible to save.</p>
+  {% endif %}
+</section>
+
+<section class="page-section panel" aria-labelledby="confirm-heading">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Save dataset</p>
+      <h2 id="confirm-heading">Confirm this version</h2>
+    </div>
+    {% if import_review.can_confirm %}
+      <span class="status status-positive">Ready to save</span>
+    {% endif %}
+  </div>
+
+  {% if import_review.can_confirm %}
+    <form class="form-stack" method="post" action="/imports/{{ import_review.id }}/confirm">
+      <input type="hidden" name="csrf_token" value="{{ page.csrf_token }}">
+
+      {% if import_review.excluded_rows %}
+        <div class="notice notice-warning" role="note">
+          <p>{{ import_review.excluded_rows }} rows will be excluded from the saved dataset. To save without correcting them, acknowledge the exclusions and record a note for the study record.</p>
+        </div>
+
+        <div class="checkbox-field">
+          <input id="confirm_exclusions" type="checkbox" name="confirm_exclusions" value="on" {% if confirmation_values.acknowledged %}checked{% endif %} required>
+          <label for="confirm_exclusions">I acknowledge the excluded rows and the reasons listed above.</label>
+        </div>
+
+        <div class="field">
+          <label for="exclusion_note">Exclusion note</label>
+          <textarea id="exclusion_note" name="exclusion_note" maxlength="2000" required aria-describedby="exclusion-note-help">{{ confirmation_values.note or '' }}</textarea>
+          <p class="field-help" id="exclusion-note-help">Record how the excluded rows were handled before analysis. Up to 2,000 characters.</p>
+        </div>
+      {% endif %}
+
+      <div class="form-actions">
+        <button class="button" type="submit">Save dataset</button>
+        <span class="muted">Saving returns to the researcher workspace.</span>
+      </div>
+    </form>
+  {% elif import_review.accepted_rows == 0 %}
+    <div class="notice notice-error" role="alert">
+      <p>Upload a corrected CSV with at least one eligible response.</p>
+    </div>
+  {% else %}
+    <p class="empty-note">This preview cannot be saved again. Return to the workspace to review the saved dataset.</p>
+  {% endif %}
+
+  <p class="return-link"><a href="/research">Return to workspace</a></p>
+</section>
+{% endblock %}

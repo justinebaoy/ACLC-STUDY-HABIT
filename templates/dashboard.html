@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}Approved findings · Student Study Habits{% endblock %}
+
+{% macro number(value, digits=2) -%}
+{%- if value is none -%}<span class="unavailable">—</span>{%- else -%}{{ ('%.' ~ digits ~ 'f') | format(value) }}{%- endif -%}
+{%- endmacro %}
+
+{% block content %}
+{% set chart_palette = ['#172B3A', '#286B68', '#D69A50', '#5B6ABF', '#A8584C', '#3D667E', '#6D5682', '#5F6A38'] %}
+{% set chart_color_count = chart_palette | length %}
+{% set charts = namespace(items=[]) %}
+
+<header class="page-header">
+  <p class="eyebrow">Approved findings</p>
+  <h1>Student study habits</h1>
+  <p class="lede">Descriptive findings and approved study-habit groups from the latest published report.</p>
+
+  {% if report %}
+    <p class="meta-list">
+      <span>Dataset <span class="identifier">{{ report.dataset_id }}</span></span>
+      <span>Questionnaire <span class="identifier">{{ report.questionnaire_version }}</span></span>
+      <span>
+        {% if report.approved_at %}Approved <time datetime="{{ report.approved_at }}">{{ report.approved_at[:10] }}</time>{% else %}Draft preview{% endif %}
+      </span>
+    </p>
+  {% endif %}
+</header>
+
+{% if report %}
+  {% if report.scope.suppressed %}
+    <p class="notice notice-warning" role="note">This breakdown is hidden to protect respondents.</p>
+  {% endif %}
+
+  <section class="panel report-controls" aria-label="Report controls">
+    <form class="filter-form" method="get" action="/">
+      <div class="field">
+        <label for="program-filter">Program</label>
+        <select id="program-filter" name="program">
+          <option value="" {% if not filters.program %}selected{% endif %}>All programs</option>
+          {% for option in filters.options %}
+            <option value="{{ option }}" {% if filters.program == option %}selected{% endif %}>{{ option }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="button" type="submit">Apply</button>
+    </form>
+
+    <div class="export-control">
+      {% if report.export_url %}
+        <a class="button button-secondary" href="{{ report.export_url }}">Export aggregate CSV</a>
+      {% else %}
+        <span class="muted">Export unavailable for this report.</span>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="page-section" aria-labelledby="summary-heading">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Report scope</p>
+        <h2 id="summary-heading">{{ report.scope.program or 'All programs' }}</h2>
+      </div>
+      <p class="scope-note">
+        {% if report.scope.valid_n is not none %}{{ report.scope.valid_n }} valid responses{% else %}Valid responses unavailable{% endif %}
+      </p>
+    </div>
+
+    <div class="metric-grid">
+      <article class="metric-card metric-card--lead">
+        <p class="metric-label">Valid responses</p>
+        <p class="metric-value metric-value--large">
+          {% if report.scope.valid_n is not none %}{{ report.scope.valid_n }}{% else %}<span class="unavailable">—</span>{% endif %}
+        </p>
+        <p class="metric-detail">
+          {% if report.scope.suppressed %}Hidden to protect respondents.{% else %}Responses in the selected scope.{% endif %}
+        </p>
+      </article>
+
+      <article class="metric-card">
+        <p class="metric-label">Mean study hours/day</p>
+        <p class="metric-value">{{ number(report.summary.study_hours_mean, 2) }}</p>
+        <p class="metric-detail">
+          {% if report.summary.study_hours_mean is none %}Unavailable for this scope.{% else %}Time studied outside scheduled classes, past seven days.{% endif %}
+        </p>
+      </article>
+
+      <article class="metric-card">
+        <p class="metric-label">Median study hours/day</p>
+        <p class="metric-value">{{ number(report.summary.study_hours_median, 2) }}</p>
+        <p class="metric-detail">
+          {% if report.summary.study_hours_median is none %}Unavailable for this scope.{% else %}Time studied outside scheduled classes, past seven days.{% endif %}
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="page-section panel" aria-labelledby="groups-heading">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Approved groups</p>
+        <h2 id="groups-heading">Study-habit group distribution</h2>
+      </div>
+      {% if report.groups.status == 'selected' and report.groups.selected_k %}
+        <span class="status status-neutral">Selected k = {{ report.groups.selected_k }}</span>
+      {% endif %}
+    </div>
+
+    {% if report.groups.status == 'inconclusive' %}
+      <div class="notice notice-warning" role="note">
+        <h3>No clear study-habit groups were found</h3>
+        <p>{{ report.groups.note or 'The approved report did not support distinct study-habit groups.' }}</p>
+      </div>
+    {% elif report.groups.status == 'selected' and report.groups.rows %}
+      {% set group_rows = report.groups.rows %}
+      {% set visible_groups = group_rows | rejectattr('suppressed') | list %}
+      {% set group_labels = [] %}
+      {% set group_values = [] %}
+      {% set group_colors = [] %}
+      {% for group in group_rows %}
+        {% set _ = group_labels.append(group.label) %}
+        {% set _ = group_values.append(none if group.suppressed else group.percent) %}
+        {% set _ = group_colors.append(chart_palette[loop.index0 % chart_color_count]) %}
+      {% endfor %}
+
+      {% if visible_groups %}
+        <div class="chart-frame chart-frame--groups">
+          <canvas id="group-chart" data-chart="group-chart" role="img" aria-label="Bar chart of approved group percentages. The table below lists the same values."></canvas>
+        </div>
+      {% else %}
+        <p class="empty-note">Group values are hidden to protect respondents. The approved privacy message is shown above.</p>
+      {% endif %}
+
+      <div class="table-scroll" role="region" aria-label="Approved group distribution data" tabindex="0">
+        <table>
+          <caption>Share of valid responses in {{ report.scope.program or 'all programs' }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Group</th>
+              <th scope="col" class="num">Responses</th>
+              <th scope="col" class="num">Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for group in group_rows %}
+              <tr>
+                <th scope="row">
+                  <span class="swatch" style="background: {{ chart_palette[loop.index0 % chart_color_count] }}" aria-hidden="true"></span>{{ group.label }}
+                </th>
+                <td class="num">
+                  {% if group.suppressed or group.count is none %}<span class="suppressed">Suppressed</span>{% else %}{{ group.count }}{% endif %}
+                </td>
+                <td class="num">
+                  {% if group.suppressed or group.percent is none %}<span class="suppressed">Suppressed</span>{% else %}{{ number(group.percent, 1) }}%{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% set _ = charts.items.append({
+        'id': 'group-chart',
+        'title': 'Study-habit group distribution',
+        'labels': group_labels,
+        'values': group_values,
+        'colors': group_colors,
+        'unit': '%',
+        'format': 'percent',
+        'y_title': 'Share of valid responses (%)',
+        'y_max': 100
+      }) %}
+    {% elif report.groups.note %}
+      <p class="notice notice-warning" role="note">{{ report.groups.note }}</p>
+    {% else %}
+      <p class="empty-note">No approved group distribution is available for this scope.</p>
+    {% endif %}
+  </section>
+
+  {% if report.summary.distributions %}
+    <section class="page-section" aria-labelledby="habits-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Supporting findings</p>
+          <h2 id="habits-heading">Study-habit distributions</h2>
+        </div>
+        <p class="scope-note">Counts use the report's valid-response scope.</p>
+      </div>
+
+      <div class="distribution-grid">
+        {% for distribution in report.summary.distributions %}
+          {% set distribution_id = 'distribution-chart-' ~ loop.index %}
+          {% set visible_categories = distribution.categories | rejectattr('suppressed') | list %}
+          {% set category_labels = [] %}
+          {% set category_values = [] %}
+          {% set category_colors = [] %}
+          {% for category in distribution.categories %}
+            {% set _ = category_labels.append(category.label) %}
+            {% set _ = category_values.append(none if category.suppressed else category.count) %}
+            {% set _ = category_colors.append(chart_palette[loop.index0 % chart_color_count]) %}
+          {% endfor %}
+
+          <article class="panel distribution-panel" aria-labelledby="{{ distribution_id }}-heading">
+            <h3 id="{{ distribution_id }}-heading">{{ distribution.label }}</h3>
+
+            {% if visible_categories %}
+              <div class="chart-frame chart-frame--habit">
+                <canvas id="{{ distribution_id }}" data-chart="{{ distribution_id }}" role="img" aria-label="Bar chart of {{ distribution.label }}. The table below lists the same values."></canvas>
+              </div>
+            {% else %}
+              <p class="empty-note">Values are hidden to protect respondents.</p>
+            {% endif %}
+
+            <div class="table-scroll" role="region" aria-label="{{ distribution.label }} data" tabindex="0">
+              <table>
+                <caption>{{ distribution.label }}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Category</th>
+                    <th scope="col" class="num">Responses</th>
+                    <th scope="col" class="num">Share</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for category in distribution.categories %}
+                    <tr>
+                      <th scope="row">{{ category.label }}</th>
+                      <td class="num">
+                        {% if category.suppressed or category.count is none %}<span class="suppressed">Suppressed</span>{% else %}{{ category.count }}{% endif %}
+                      </td>
+                      <td class="num">
+                        {% if category.suppressed or category.percent is none %}<span class="suppressed">Suppressed</span>{% else %}{{ number(category.percent, 1) }}%{% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+
+            {% if visible_categories %}
+              {% set _ = charts.items.append({
+                'id': distribution_id,
+                'title': distribution.label,
+                'labels': category_labels,
+                'values': category_values,
+                'colors': category_colors,
+                'unit': ' responses',
+                'format': 'integer',
+                'y_title': 'Responses',
+                'y_max': none
+              }) %}
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if report.metrics %}
+    <section class="page-section panel" aria-labelledby="metrics-heading">
+      <div class="panel-header">
+        <div>
+          <p class="eyebrow">Overall analysis</p>
+          <h2 id="metrics-heading">Evaluation metrics</h2>
+        </div>
+        <p class="scope-note">Candidate metrics describe the overall analysis, not the filtered scope.</p>
+      </div>
+
+      <div class="table-scroll" role="region" aria-label="Overall evaluation metrics" tabindex="0">
+        <table>
+          <caption>Candidate group counts and model evaluation</caption>
+          <thead>
+            <tr>
+              <th scope="col">Groups</th>
+              <th scope="col">Eligible</th>
+              <th scope="col" class="num">Inertia</th>
+              <th scope="col" class="num">Silhouette</th>
+              <th scope="col" class="num">Davies–Bouldin</th>
+              <th scope="col" class="num">Mean stability (ARI)</th>
+              <th scope="col">Group sizes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for metric in report.metrics %}
+              <tr>
+                <th scope="row">k = {{ metric.k }}</th>
+                <td>{{ 'Yes' if metric.eligible else 'No' }}</td>
+                <td class="num">{{ number(metric.inertia, 1) }}</td>
+                <td class="num">{{ number(metric.silhouette, 2) }}</td>
+                <td class="num">{{ number(metric.davies_bouldin, 2) }}</td>
+                <td class="num">{{ number(metric.stability_ari, 2) }}</td>
+                <td>
+                  {% if metric.sizes is none %}
+                    <span class="suppressed">Suppressed</span>
+                  {% else %}
+                    {{ metric.sizes | join(' / ') }}
+                  {% endif %}
+                </td>
+              </tr>
+              {% if metric.reason %}
+                <tr class="reason-row">
+                  <td colspan="7">k = {{ metric.k }}: {{ metric.reason }}</td>
+                </tr>
+              {% endif %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+{% else %}
+  <section class="panel empty-state" aria-labelledby="no-report-heading">
+    <p class="eyebrow">Approved findings</p>
+    <h2 id="no-report-heading">No approved report yet.</h2>
+    <p>A report appears here after a researcher approves a completed analysis. Charts, counts and exports stay hidden until that snapshot exists.</p>
+    <p>
+      {% if page.signed_in %}
+        <a class="button" href="/research">Open the researcher workspace</a>
+      {% else %}
+        <a class="button" href="/login">Researcher sign-in</a>
+      {% endif %}
+    </p>
+  </section>
+{% endif %}
+
+{% if charts.items %}
+  <script id="chart-data" type="application/json">{{ charts.items | tojson }}</script>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if report and (report.groups.rows or report.summary.distributions) %}
+  <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endif %}
+{% endblock %}

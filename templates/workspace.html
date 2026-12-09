@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Researcher workspace · Student Study Habits{% endblock %}
+
+{% block content %}
+{% set dataset_rows = datasets | default([], true) %}
+{% set run_rows = runs | default([], true) %}
+{% set run_status_class = {
+  'running': 'status-info',
+  'complete': 'status-positive',
+  'failed': 'status-error'
+} %}
+
+<header class="page-header page-header--split">
+  <div>
+    <p class="eyebrow">Researcher tools</p>
+    <h1>Researcher workspace</h1>
+    <p class="lede">Import survey responses, keep saved datasets, and open recent analysis runs. A replacement review never hides the currently approved report.</p>
+  </div>
+  <div class="header-actions">
+    <a class="text-link" href="/">View approved findings</a>
+    <form method="post" action="/logout">
+      <input type="hidden" name="csrf_token" value="{{ page.csrf_token }}">
+      <button class="button button-secondary" type="submit">Sign out</button>
+    </form>
+  </div>
+</header>
+
+<section class="panel" aria-labelledby="upload-heading">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Next step</p>
+      <h2 id="upload-heading">Import survey responses</h2>
+    </div>
+    <p class="scope-note">CSV up to 1 MiB and 5,000 responses.</p>
+  </div>
+
+  {% if form_error %}
+    <p class="notice notice-error" role="alert">{{ form_error }}</p>
+  {% endif %}
+
+  <form class="form-stack" method="post" action="/imports" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ page.csrf_token }}">
+
+    <div class="field">
+      <label for="questionnaire_version">Questionnaire version</label>
+      <input id="questionnaire_version" name="questionnaire_version" value="{{ upload_version | default('') }}" maxlength="64" required>
+    </div>
+
+    <div class="field">
+      <label for="survey-file">CSV file</label>
+      <input id="survey-file" type="file" name="file" accept=".csv,text/csv" required aria-describedby="survey-file-help">
+      <p class="field-help" id="survey-file-help">Use the exported survey CSV with the required columns. Invalid rows stay available for review before saving.</p>
+    </div>
+
+    <div class="form-actions">
+      <button class="button" type="submit">Review import</button>
+    </div>
+  </form>
+</section>
+
+<section class="page-section panel" aria-labelledby="datasets-heading">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Saved inputs</p>
+      <h2 id="datasets-heading">Saved datasets</h2>
+    </div>
+  </div>
+
+  {% if dataset_rows %}
+    <div class="table-scroll" role="region" aria-label="Saved datasets" tabindex="0">
+      <table>
+        <caption>Datasets available for analysis</caption>
+        <thead>
+          <tr>
+            <th scope="col">Dataset</th>
+            <th scope="col">Questionnaire</th>
+            <th scope="col" class="num">Valid responses</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dataset in dataset_rows %}
+            <tr>
+              <th scope="row">
+                <span class="cell-title">{{ dataset.label }}</span>
+                <span class="identifier">{{ dataset.id }}</span>
+              </th>
+              <td><span class="identifier">{{ dataset.questionnaire_version }}</span></td>
+              <td class="num">{{ dataset.valid_rows }}</td>
+              <td>
+                <form method="post" action="/datasets/{{ dataset.id }}/runs">
+                  <input type="hidden" name="csrf_token" value="{{ page.csrf_token }}">
+                  <button class="button button-secondary button-small" type="submit">Run analysis</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-note">No saved datasets yet. Import a survey CSV to create the first dataset.</p>
+  {% endif %}
+</section>
+
+<section class="page-section panel" aria-labelledby="runs-heading">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Analysis history</p>
+      <h2 id="runs-heading">Recent analysis runs</h2>
+    </div>
+  </div>
+
+  {% if run_rows %}
+    <div class="table-scroll" role="region" aria-label="Recent analysis runs" tabindex="0">
+      <table>
+        <caption>Latest analysis runs and their status</caption>
+        <thead>
+          <tr>
+            <th scope="col">Run</th>
+            <th scope="col">Dataset</th>
+            <th scope="col">Status</th>
+            <th scope="col">Review</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for run in run_rows %}
+            <tr>
+              <th scope="row">
+                <span class="cell-title">{{ run.label }}</span>
+                <span class="identifier">{{ run.id }}</span>
+              </th>
+              <td><span class="identifier">{{ run.dataset_id }}</span></td>
+              <td>
+                <span class="status {{ run_status_class.get(run.status, 'status-neutral') }}">{{ run.status | capitalize }}</span>
+              </td>
+              <td><a href="/runs/{{ run.id }}">Open run</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty-note">No analysis runs yet. Run an analysis from a saved dataset.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Researcher sign-in · Student Study Habits{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+  <section class="panel auth-panel" aria-labelledby="signin-heading">
+    <p class="eyebrow">Researcher access</p>
+    <h1 id="signin-heading">Researcher sign-in</h1>
+    <p class="lede">Sign in to upload survey responses and review analysis runs. The approved findings dashboard remains available to panelists without an account.</p>
+
+    {% if form.error %}
+      <p class="notice notice-error" role="alert">{{ form.error }}</p>
+    {% endif %}
+
+    <form class="form-stack" method="post" action="/login">
+      <input type="hidden" name="csrf_token" value="{{ page.csrf_token }}">
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" value="{{ form.email }}" autocomplete="username" required>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" value="" autocomplete="current-password" required>
+      </div>
+
+      <div class="form-actions">
+        <button class="button" type="submit">Sign in</button>
+        <a class="text-link" href="/">View approved findings</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}
