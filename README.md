@@ -28,4 +28,14 @@ With the settings in place, start the server:
 uv run flask --app app run
 ```
 
-In a second terminal, run `Invoke-RestMethod http://127.0.0.1:5000/health`. The response contains `status: ok` when Flask is running. This check verifies the process only. The database schema and live sign-in checks are the next work in [B1](docs/backend-ml-todo.md#b1--set-up-the-app-database-and-access-checks).
+In a second terminal, run `Invoke-RestMethod http://127.0.0.1:5000/health`. The response contains `status: ok` when Flask is running. This checks the Flask process.
+
+## Initial database migration
+
+With `APP_ENVIRONMENT=test` and the single Supabase project configured in `.env`, apply the initial migration once:
+
+```powershell
+uv run --locked python -m app.database_setup --apply
+```
+
+To check an existing installation, run the same command without `--apply`. The check connects to PostgreSQL, verifies access restrictions on the `study_habits` schema, and reports the database phase and whether a report is current. Keep the schema outside the Supabase Data API's exposed schemas.
