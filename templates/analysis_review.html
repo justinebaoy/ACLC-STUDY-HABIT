@@ -6,29 +6,71 @@
 {%- if value is none -%}<span class="unavailable">—</span>{%- else -%}{{ ('%.' ~ digits ~ 'f') | format(value) }}{%- endif -%}
 {%- endmacro %}
 
+{% macro distribution_tables(distributions, context) %}
+  {% if distributions %}
+    <div class="table-stack">
+      {% for distribution in distributions %}
+        <div class="table-scroll" role="region" aria-label="{{ context }}, {{ distribution.label }}" tabindex="0">
+          <table>
+            <caption>{{ distribution.label }}</caption>
+            <thead>
+              <tr>
+                <th scope="col">Category</th>
+                <th scope="col" class="num">Responses</th>
+                <th scope="col" class="num">Share</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for category in distribution.categories %}
+                <tr>
+                  <th scope="row">{{ category.label }}</th>
+                  <td class="num">
+                    {% if category.suppressed or category.count is none %}<span class="suppressed">Suppressed</span>{% else %}{{ category.count }}{% endif %}
+                  </td>
+                  <td class="num">
+                    {% if category.suppressed or category.percent is none %}<span class="suppressed">Suppressed</span>{% else %}{{ number(category.percent, 1) }}%{% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endmacro %}
+
 {% block content %}
 {% set report = analysis.report_preview %}
+{% set approved = analysis.approved_report_id %}
 {% set candidates = analysis.candidates | default([], true) %}
 {% set sensitivity = analysis.sensitivity | default([], true) %}
-{% set eligible_candidates = candidates | selectattr('eligible') | list %}
-{% set eligible_ks = eligible_candidates | map(attribute='k') | list %}
-{% set selected_available = analysis.preview_k is not none and analysis.preview_k in eligible_ks %}
+{% set eligible_ks = candidates | selectattr('eligible') | map(attribute='k') | list %}
 {% set requested = requested_k if requested_k is defined else none %}
 {% set profile_available = analysis.preview_k is not none and (requested is none or requested == analysis.preview_k) %}
-{% set approval_values = approval | default(request.form if request.method == 'POST' else {}, true) %}
-{% set current_decision = approval_values.decision if approval_values.decision else ('' if selected_available else 'inconclusive') %}
+{% set selected_available = profile_available and analysis.preview_k in eligible_ks %}
+{% set approval_values = approval | default({}, true) %}
+{% set current_decision = approval_values.decision or ('' if selected_available else 'inconclusive') %}
 
 <header class="page-header page-header--split">
   <div>
     <div class="title-row">
       <h1>Analysis review</h1>
-      <span class="status status-warning">Draft</span>
+      {% if approved %}
+        <span class="status status-info">Approved</span>
+      {% else %}
+        <span class="status status-warning">Draft</span>
+      {% endif %}
     </div>
     <p class="meta-list">
       <span>Run <span class="identifier">{{ analysis.id }}</span></span>
       <span>Dataset <span class="identifier">{{ analysis.dataset_id }}</span></span>
     </p>
-    <p class="lede">Review descriptive findings, candidate metrics and sensitivity checks before publishing this report.</p>
+    {% if approved %}
+      <p class="lede">Report <span class="identifier">{{ approved }}</span> was approved for this run.</p>
+    {% else %}
+      <p class="lede">Review descriptive findings, candidate metrics and sensitivity checks before publishing this report.</p>
+    {% endif %}
   </div>
   <div class="header-actions">
     <a class="text-link" href="/">View current approved dashboard</a>
@@ -91,37 +133,7 @@
         </article>
       </div>
 
-      {% if report.summary.distributions %}
-        <div class="table-stack">
-          {% for distribution in report.summary.distributions %}
-            <div class="table-scroll" role="region" aria-label="{{ distribution.label }} preview data" tabindex="0">
-              <table>
-                <caption>{{ distribution.label }}</caption>
-                <thead>
-                  <tr>
-                    <th scope="col">Category</th>
-                    <th scope="col" class="num">Responses</th>
-                    <th scope="col" class="num">Share</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for category in distribution.categories %}
-                    <tr>
-                      <th scope="row">{{ category.label }}</th>
-                      <td class="num">
-                        {% if category.suppressed or category.count is none %}<span class="suppressed">Suppressed</span>{% else %}{{ category.count }}{% endif %}
-                      </td>
-                      <td class="num">
-                        {% if category.suppressed or category.percent is none %}<span class="suppressed">Suppressed</span>{% else %}{{ number(category.percent, 1) }}%{% endif %}
-                      </td>
-                    </tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-          {% endfor %}
-        </div>
-      {% endif %}
+      {{ distribution_tables(report.summary.distributions, "Overall preview") }}
     </section>
   {% endif %}
 
@@ -222,7 +234,30 @@
           </tbody>
         </table>
       </div>
+      {% for profile in report.group_profiles %}
+        <article class="page-section">
+          <h3>{{ profile.label }}</h3>
+          <div class="metric-grid metric-grid--compact">
+            <div class="metric-card">
+              <p class="metric-label">Mean study hours/day</p>
+              <p class="metric-value">{{ number(profile.summary.study_hours_mean) }}</p>
+            </div>
+            <div class="metric-card">
+              <p class="metric-label">Median study hours/day</p>
+              <p class="metric-value">{{ number(profile.summary.study_hours_median) }}</p>
+            </div>
+          </div>
+          {% if profile.summary.distributions %}
+            <details>
+              <summary>Response distributions for {{ profile.label }}</summary>
+              {{ distribution_tables(profile.summary.distributions, profile.label) }}
+            </details>
+          {% endif %}
+        </article>
+      {% endfor %}
     </section>
+  {% elif report and report.groups.note %}
+    <p class="notice notice-info">{{ report.groups.note }}</p>
   {% endif %}
 
   {% if sensitivity %}
@@ -269,6 +304,7 @@
     </section>
   {% endif %}
 
+  {% if not approved %}
   <section class="page-section panel" aria-labelledby="approval-heading">
     <div class="panel-header">
       <div>
@@ -278,14 +314,13 @@
       <span class="status status-warning">Draft</span>
     </div>
 
-    {% if approval_values.error %}
-      <p class="notice notice-error" role="alert">{{ approval_values.error }}</p>
-    {% endif %}
-
     <p class="notice notice-info" role="note">Approval replaces the current dashboard with this snapshot. The previous report stays visible until this approval succeeds.</p>
 
     <form class="form-stack" method="post" action="/runs/{{ analysis.id }}/approve" data-approval-form>
       <input type="hidden" name="csrf_token" value="{{ page.csrf_token }}">
+      {% if selected_available %}
+        <input type="hidden" name="selected_k" value="{{ analysis.preview_k }}">
+      {% endif %}
 
       <fieldset class="decision-group">
         <legend>Report decision</legend>
@@ -303,26 +338,6 @@
             </span>
           </label>
         </div>
-
-        {% if eligible_candidates and current_decision != 'inconclusive' %}
-          <div class="field field--inline">
-            <label for="selected_k">Selected group count</label>
-            <select id="selected_k" name="selected_k">
-              {% for candidate in eligible_candidates %}
-                <option value="{{ candidate.k }}" {% if (approval_values.selected_k and approval_values.selected_k | string == candidate.k | string) or (not approval_values.selected_k and candidate.k == analysis.preview_k) %}selected{% endif %}>k = {{ candidate.k }}</option>
-              {% endfor %}
-            </select>
-          </div>
-        {% elif eligible_candidates %}
-          <div class="field field--inline">
-            <label for="selected_k">Selected group count</label>
-            <select id="selected_k" name="selected_k" disabled>
-              {% for candidate in eligible_candidates %}
-                <option value="{{ candidate.k }}" {% if candidate.k == analysis.preview_k %}selected{% endif %}>k = {{ candidate.k }}</option>
-              {% endfor %}
-            </select>
-          </div>
-        {% endif %}
 
         <div class="choice-card">
           <input id="decision-inconclusive" type="radio" name="decision" value="inconclusive" {% if current_decision == 'inconclusive' %}checked{% endif %} required>
@@ -345,6 +360,7 @@
       </div>
     </form>
   </section>
+  {% endif %}
 {% else %}
   <section class="panel" aria-labelledby="unknown-heading">
     <h2 id="unknown-heading">Analysis status unavailable</h2>
@@ -355,18 +371,18 @@
 {% endblock %}
 
 {% block scripts %}
-{% if analysis.status == 'complete' %}
+{% if analysis.status == 'complete' and not analysis.approved_report_id %}
   <script>
     (function () {
       var form = document.querySelector('[data-approval-form]');
       if (!form) return;
       var selected = form.querySelector('input[name="decision"][value="selected"]');
       var radios = form.querySelectorAll('input[name="decision"]');
-      var select = form.querySelector('#selected_k');
+      var selectedCount = form.querySelector('input[name="selected_k"]');
 
       function syncSelectedCount() {
-        if (!select) return;
-        select.disabled = !(selected && selected.checked);
+        if (!selectedCount) return;
+        selectedCount.disabled = !selected.checked;
       }
 
       for (var i = 0; i < radios.length; i += 1) {

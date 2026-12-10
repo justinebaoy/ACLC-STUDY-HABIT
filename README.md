@@ -39,3 +39,12 @@ uv run --locked python -m app.database_setup --apply
 ```
 
 To check an existing installation, run the same command without `--apply`. The check connects to PostgreSQL, verifies access restrictions on the `study_habits` schema, and reports the database phase and whether a report is current. Keep the schema outside the Supabase Data API's exposed schemas.
+
+## Render test deployment
+
+[render.yaml](render.yaml) defines one free Python web service using the locked uv environment and Gunicorn. It uses `/health` for process checks and manual deploys so the team can choose the tested commit. [Render Blueprint reference](https://render.com/docs/blueprint-spec)
+
+1. In Render, connect the GitHub repository as a Blueprint and choose the branch containing the commit to test. Use `dev/backend` for the backend-only smoke test.
+2. Enter `test` for `APP_ENVIRONMENT`, the existing Supabase Session pooler URI for `DATABASE_URL`, and the same project's API URL and publishable key. The Blueprint generates `SECRET_KEY`.
+3. After deployment, check `/health` and open `/`. Complete sign-in, mock CSV upload, review, save, analysis, approval, program filtering, and CSV export. On the hosted service, time one successful analysis with 150 synthetic responses and confirm the completed run shows candidates.
+4. After frontend integration, repeat the workflow with the final templates. Follow the [cutover checklist](docs/backend-ml-todo.md#b6--integrate-deploy-and-prepare-the-defense-dataset) before importing collected responses.

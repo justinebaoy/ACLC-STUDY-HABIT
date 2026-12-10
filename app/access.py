@@ -53,6 +53,11 @@ def _membership_is_active(db, researcher_id: UUID) -> bool:
     return row == (True,)
 
 
+def researcher_signed_in(db) -> bool:
+    researcher_id = session.get("researcher_id")
+    return researcher_id is not None and _membership_is_active(db, UUID(researcher_id))
+
+
 def page_context(*, signed_in: bool) -> dict:
     token = session.get("csrf_token")
     if token is None:

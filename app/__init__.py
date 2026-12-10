@@ -3,10 +3,11 @@ from datetime import timedelta
 from pathlib import Path
 
 from flask import Flask
-from jinja2 import ChoiceLoader, FileSystemLoader
 
 from app.access import access
 from app.imports import imports
+from app.published_reports import published
+from app.run_review import run_review
 
 
 REQUIRED_SETTINGS = (
@@ -41,12 +42,10 @@ def create_app() -> Flask:
         PERMANENT_SESSION_LIFETIME=timedelta(hours=1),
         SESSION_REFRESH_EACH_REQUEST=False,
     )
-    app.jinja_loader = ChoiceLoader([
-        app.jinja_loader,
-        FileSystemLoader(project_root / "app" / "fallback_templates"),
-    ])
     app.register_blueprint(access)
     app.register_blueprint(imports)
+    app.register_blueprint(run_review)
+    app.register_blueprint(published)
 
     @app.get("/health")
     def health():
