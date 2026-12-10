@@ -21,7 +21,12 @@
       <span>Dataset <span class="identifier">{{ report.dataset_id }}</span></span>
       <span>Questionnaire <span class="identifier">{{ report.questionnaire_version }}</span></span>
       <span>
-        {% if report.approved_at %}Approved <time datetime="{{ report.approved_at }}">{{ report.approved_at[:10] }}</time>{% else %}Draft preview{% endif %}
+        {% if report.approved_at %}
+          {% set approved_iso = report.approved_at.isoformat() if report.approved_at.isoformat is defined else (report.approved_at | string) %}
+          Approved <time datetime="{{ approved_iso }}">{{ approved_iso[:10] }}</time>
+        {% else %}
+          Draft preview
+        {% endif %}
       </span>
     </p>
   {% endif %}
