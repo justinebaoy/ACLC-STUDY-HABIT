@@ -17,6 +17,7 @@ DATASET = UUID(int=2)
 RUN = UUID(int=3)
 CSRF_TOKEN = "run-review-token"
 PRIVATE_MARKER = "private-row-membership"
+INCONCLUSIVE_REASON = "Too few distinct patterns for eligible groups."
 FIXTURES = Path(__file__).resolve().parents[1] / "docs" / "fixtures"
 
 REVIEW_TEMPLATE = """
@@ -124,7 +125,8 @@ class RunDatabase:
             assignments = {} if run.inconclusive else self.assignments
             sensitivity = {} if run.inconclusive else self.sensitivity
         return (
-            run_id, DATASET, run.status, run.error, "v1", {},
+            run_id, DATASET, run.status, run.error, "v1",
+            {"reason": INCONCLUSIVE_REASON} if run.inconclusive else {},
             summary, candidates, assignments, sensitivity,
         )
 
@@ -146,6 +148,7 @@ class RunReviewTests(TestCase):
         with patch.dict("os.environ", TEST_SETTINGS, clear=True):
             self.app = create_app()
         self.app.testing = True
+        self.production_templates = self.app.jinja_loader
         self.app.jinja_loader = DictLoader({"analysis_review.html": REVIEW_TEMPLATE})
         self.client = self.app.test_client()
         with self.client.session_transaction() as session:
@@ -182,6 +185,37 @@ class RunReviewTests(TestCase):
         self.assertIn(b"Valid responses: 8.", response.data)
         self.assertIn(b"Without study location", response.data)
         self.assertNotIn(PRIVATE_MARKER.encode(), response.data)
+
+    def test_production_review_approves_the_previewed_candidate_and_hides_the_form(self):
+        self.app.jinja_loader = self.production_templates
+        draft = self.client.get(f"/runs/{RUN}?k=2")
+
+        self.assertEqual(draft.status_code, 200)
+        self.assertRegex(draft.get_data(as_text=True), r'<input [^>]*name="selected_k"[^>]*value="2"')
+        self.assertEqual(draft.data.count(b"Mean study hours/day"), 3)
+        self.assertNotIn(PRIVATE_MARKER.encode(), draft.data)
+        self.assertIn(b"Approve report", draft.data)
+
+        approval = self.approve(decision="selected", selected_k="2", rationale="Stable separation.")
+        self.assertEqual(approval.status_code, 303)
+        published = self.client.get(approval.location)
+
+        self.assertEqual(published.status_code, 200)
+        self.assertIn(str(self.database.current_report).encode(), published.data)
+        self.assertNotIn(f'action="/runs/{RUN}/approve"'.encode(), published.data)
+        self.assertNotIn(b">Draft<", published.data)
+
+    def test_production_review_shows_the_inconclusive_reason_and_descriptive_findings(self):
+        self.app.jinja_loader = self.production_templates
+        self.database.runs[RUN] = StoredRun("complete", inconclusive=True)
+
+        review = self.client.get(f"/runs/{RUN}")
+
+        self.assertEqual(review.status_code, 200)
+        self.assertIn(INCONCLUSIVE_REASON.encode(), review.data)
+        self.assertIn(b"Mean study hours/day", review.data)
+        self.assertIn(b"Report inconclusive clustering", review.data)
+        self.assertNotRegex(review.get_data(as_text=True), r'<input [^>]*name="selected_k"')
 
     def test_unknown_or_ineligible_candidates_are_rejected(self):
         for selected_k in ("3", "99", "invalid"):

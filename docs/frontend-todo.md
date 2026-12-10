@@ -127,3 +127,10 @@ Use [DESIGN.md](../DESIGN.md) for tokens, components, and report states. Use the
 - **Charts.** Chart.js 4.5.1 UMD and its MIT licence are stored in `static/vendor/`. The dashboard JSON excluded suppressed values from plotted points and tooltips while keeping genuine zero values in the table.
 - **Pending live checks.** Production dashboard (`/`), CSV export (`/report.csv`), run review (`/runs/<id>`) and approval (`/runs/<id>/approve`) routes are not registered in `app/` yet. F5.2 and F5.3 need the backend test environment, a reachable Supabase test project and the test researcher. No fixture contract mismatches were observed.
 - **Local test-run note.** `uv run --locked python -m unittest discover -s tests` currently stops before test discovery because the local Application Control policy blocks the psycopg binary DLL. This is an environment issue outside the frontend files.
+
+## Integration record · 2026-12-10
+
+- **Fixture preview.** All 15 fixture keys rendered using the shared templates.
+- **Production routes.** Headless Chromium at 1440 × 900 exercised sign-in, CSV validation, dataset confirmation, K-Means review, approval, filtering, export, and logout. The valid fixture saved 72 responses, with 24 in IT. The exclusions fixture saved four after acknowledgment and a note. Chromium also checked overflow at 390 px.
+- **Report replacement.** The previous report stayed visible until approval. The inconclusive replacement kept the descriptive results, and the previous CSV URL returned 409 with a link to the current dashboard.
+- **Verification scope.** The browser used a local Flask server with synthetic data and test doubles for Supabase authentication and PostgreSQL. The local Python environment passed all 73 tests. Hosted Supabase and Render checks remain pending.

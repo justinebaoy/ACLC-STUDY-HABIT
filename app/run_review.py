@@ -75,8 +75,6 @@ def _render_review(run, *, selected_k=None, approved_id=None, error=None, decisi
     page = page_context(signed_in=True)
     if error:
         page["notices"].append({"kind": "error", "text": error})
-    elif approved_id:
-        page["notices"].append({"kind": "info", "text": "A report has already been approved for this run."})
 
     preview = None
     if run.status == "complete":

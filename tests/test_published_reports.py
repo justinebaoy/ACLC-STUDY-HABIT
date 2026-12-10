@@ -213,7 +213,12 @@ class PublishedReportTests(TestCase):
         self.database.payload = make_payload()
         response = self.export(report_id=UUID(int=99))
         self.assertEqual(response.status_code, 409)
-        self.assertIn(b'href="/"', response.data)
+        self.assertIn(b"The current report has changed.", response.data)
+        self.assertIn(b"/static/css/site.css", response.data)
+        self.assertRegex(
+            response.get_data(as_text=True),
+            r'<a [^>]*href="/"[^>]*>\s*Return to the current dashboard\s*</a>',
+        )
         self.assertNotIn("Content-Disposition", response.headers)
 
     def test_research_dashboard_and_export_require_active_membership(self):
