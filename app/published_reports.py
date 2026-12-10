@@ -49,8 +49,8 @@ def _requested_program():
     return (programs[0] or None) if programs else None
 
 
-def _select_report(payload, program):
-    views = release_views(payload)
+def _select_report(payload, program, *, suppress_small_counts=True):
+    views = release_views(payload, suppress_small_counts=suppress_small_counts)
     report = views["overall"] if program is None else views["programs"][program]
     report["export_url"] = url_for("published.report_csv", report_id=report["id"], program=program)
     return report
@@ -73,7 +73,9 @@ def dashboard():
         except ValueError as exc:
             return _report_error(400, str(exc), signed_in)
         payload = _read_current(db)
-    report = _select_report(payload, program) if payload else None
+    report = _select_report(
+        payload, program, suppress_small_counts=current_app.config["APP_ENVIRONMENT"] != "research"
+    ) if payload else None
     return render_template(
         "dashboard.html",
         page=page_context(signed_in=signed_in),

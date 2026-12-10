@@ -48,7 +48,7 @@ Use server environment settings `APP_ENVIRONMENT` (`test` or `research`), `SECRE
 
 - In test mode, visitors can read and export the current mock report. Researcher actions require sign-in. In research mode, viewing or exporting the dashboard also requires authorized researcher membership.
 - Check authorized researcher membership on the server and use CSRF protection for state-changing forms. Store credentials in the server environment. Keep actual CSVs, secrets and row-level logs out of Git, frontend contexts for reports, and public error messages.
-- The server applies the school's small-count policy and complementary suppression before serialization. The approved proposal's working threshold is fewer than five. If a filtered breakdown cannot be safely disclosed, return a suppressed value without its raw count or percentage. Check totals and available filters together for subtraction or comparison leaks. Apply the same rules to charts, tables and exports.
+- The research dashboard shows exact counts in charts and tables, including for signed-out visitors during an approved public release. CSV exports and test-mode views apply small-count and complementary suppression before serialization. The threshold is fewer than five. Suppressed breakdowns omit raw counts and percentages, including totals or filters that could reveal them by subtraction.
 
 ## Definition of ready for defense
 

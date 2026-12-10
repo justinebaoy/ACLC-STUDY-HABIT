@@ -245,16 +245,17 @@ class PublishedReportTests(TestCase):
         self.assertTrue(view["page"]["signed_in"])
         self.assertTrue(self.csv_rows())
 
-    def test_public_research_report_allows_anonymous_readers_and_suppresses_small_groups(self):
+    def test_public_research_dashboard_shows_exact_counts_and_export_still_suppresses(self):
         self.database.phase = "research"
         self.database.payload = make_payload(small_group=True)
         self.client = self.make_client("research", PUBLIC_RESEARCH_REPORT="true")
 
-        view = self.dashboard()
+        view = self.dashboard("/?program=IT")
         self.assertFalse(view["page"]["signed_in"])
-        self.assertTrue(view["report"]["groups"]["suppressed"])
-        self.assertEqual(view["report"]["groups"]["rows"], [])
-        group_rows = [row for row in self.csv_rows() if row["section"] == "groups"]
+        self.assertFalse(view["report"]["groups"]["suppressed"])
+        self.assertEqual([row["count"] for row in view["report"]["groups"]["rows"]], [2, 13])
+        self.assertEqual(view["report"]["metrics"][0]["sizes"], [18, 27])
+        group_rows = [row for row in self.csv_rows("IT") if row["section"] == "groups"]
         self.assertEqual([(row["count"], row["status"]) for row in group_rows], [("", "suppressed")])
 
         workspace = self.client.get("/research")

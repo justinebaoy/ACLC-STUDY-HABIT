@@ -127,10 +127,16 @@ def _release_view(report: dict, overall: dict, policy: DisclosurePolicy) -> dict
     }
 
 
-def release_views(payload: dict) -> dict:
+def release_views(payload: dict, *, suppress_small_counts: bool = True) -> dict:
     overall = payload["overall"]
     programs = payload["programs"]
-    policy = _policy(overall, programs)
+    policy = _policy(overall, programs) if suppress_small_counts else DisclosurePolicy(
+        overall_hidden=False,
+        programs_hidden=False,
+        hidden_distributions=frozenset(),
+        groups_hidden=False,
+        candidate_sizes_hidden=False,
+    )
     return {
         "overall": _release_view(overall, overall, policy),
         "programs": {program: _release_view(report, overall, policy) for program, report in programs.items()},
