@@ -3,7 +3,7 @@ services:
     name: aclc-study-habit
     runtime: python
     plan: free
-    autoDeployTrigger: 'off'
+    autoDeployTrigger: checksPass
     buildCommand: uv sync --locked --no-dev --no-managed-python
     startCommand: uv run --locked --no-managed-python gunicorn --bind "0.0.0.0:$PORT" --workers 1 --threads 2 'app:create_app()'
     healthCheckPath: /health
