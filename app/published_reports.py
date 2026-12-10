@@ -19,7 +19,8 @@ PROGRAMS = CATEGORY_CHOICES["program"]
 
 @contextmanager
 def _report_database():
-    if current_app.config["APP_ENVIRONMENT"] == "research":
+    config = current_app.config
+    if config["APP_ENVIRONMENT"] == "research" and not config["PUBLIC_RESEARCH_REPORT"]:
         with researcher_database() as (db, _):
             yield db, True
     else:

@@ -35,6 +35,7 @@ def create_app() -> Flask:
     )
     app.config.update(settings)
     app.config.update(
+        PUBLIC_RESEARCH_REPORT=os.environ.get("PUBLIC_RESEARCH_REPORT") == "true",
         SESSION_COOKIE_SECURE=(
             settings["APP_ENVIRONMENT"] == "research" or os.environ.get("RENDER") == "true"
         ),

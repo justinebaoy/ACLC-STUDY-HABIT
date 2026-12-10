@@ -85,8 +85,8 @@ class PublishedReportTests(TestCase):
         self.enterContext(patch("app.database.psycopg.connect", return_value=self.database.connection))
         self.client = self.make_client("test")
 
-    def make_client(self, environment):
-        with patch.dict("os.environ", {**TEST_SETTINGS, "APP_ENVIRONMENT": environment}, clear=True):
+    def make_client(self, environment, **settings):
+        with patch.dict("os.environ", {**TEST_SETTINGS, "APP_ENVIRONMENT": environment, **settings}, clear=True):
             app = create_app()
         app.testing = True
         app.jinja_loader = ChoiceLoader([
@@ -244,6 +244,22 @@ class PublishedReportTests(TestCase):
         self.assertEqual(view["page"]["environment"], "research")
         self.assertTrue(view["page"]["signed_in"])
         self.assertTrue(self.csv_rows())
+
+    def test_public_research_report_allows_anonymous_readers_and_suppresses_small_groups(self):
+        self.database.phase = "research"
+        self.database.payload = make_payload(small_group=True)
+        self.client = self.make_client("research", PUBLIC_RESEARCH_REPORT="true")
+
+        view = self.dashboard()
+        self.assertFalse(view["page"]["signed_in"])
+        self.assertTrue(view["report"]["groups"]["suppressed"])
+        self.assertEqual(view["report"]["groups"]["rows"], [])
+        group_rows = [row for row in self.csv_rows() if row["section"] == "groups"]
+        self.assertEqual([(row["count"], row["status"]) for row in group_rows], [("", "suppressed")])
+
+        workspace = self.client.get("/research")
+        self.assertEqual(workspace.status_code, 303)
+        self.assertEqual(workspace.headers["Location"], "/login")
 
     def test_stale_test_configuration_cannot_reach_the_report(self):
         self.database.payload = make_payload()

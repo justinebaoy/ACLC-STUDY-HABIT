@@ -48,3 +48,5 @@ To check an existing installation, run the same command without `--apply`. The c
 2. Enter `test` for `APP_ENVIRONMENT`, the existing Supabase Session pooler URI for `DATABASE_URL`, and the same project's API URL and publishable key. The Blueprint generates `SECRET_KEY`.
 3. After deployment, check `/health` and open `/`. Complete sign-in, mock CSV upload, review, save, analysis, approval, program filtering, and CSV export. On the hosted service, time one successful analysis with 150 synthetic responses and confirm the completed run shows candidates.
 4. After frontend integration, repeat the workflow with the final templates. Follow the [cutover checklist](docs/backend-ml-todo.md#b6--integrate-deploy-and-prepare-the-defense-dataset) before importing collected responses.
+
+For a temporary public presentation in research mode, set `PUBLIC_RESEARCH_REPORT=true` in Render after verifying the approved report uses the intended dataset. This lets visitors view the dashboard and download the approved aggregate CSV. The same small-count disclosure rules apply, and researcher tools require sign-in. Remove the setting or set it to `false` and deploy to end public access.
