@@ -117,6 +117,8 @@ def _render_csv(report):
     groups = report["groups"]
 
     def row(section, metric, category="", *, count=None, percent=None, value=None, status=""):
+        if status == "suppressed":
+            status = ""
         writer.writerow((section, metric, category, scope["program"], count, percent, value, status))
 
     scope_status = "suppressed" if scope["suppressed"] else ""

@@ -177,11 +177,14 @@ class PublishedReportTests(TestCase):
                 self.assertEqual(report["groups"]["rows"], [])
                 self.assertIsNone(report["metrics"][0]["sizes"])
                 rows = self.csv_rows(program)
-                suppressed = [row for row in rows if row["section"] == "groups"]
-                self.assertTrue(suppressed)
-                for row in suppressed:
-                    self.assertEqual(row["status"], "suppressed")
-                    self.assertEqual((row["count"], row["percent"], row["value"]), ("", "", ""))
+                self.assertTrue(any(row["metric"] == "valid_responses" for row in rows))
+                protected = [row for row in rows if row["metric"] in {"group_count", "group_size"}]
+                self.assertCountEqual([row["metric"] for row in protected], ["group_count", "group_size"])
+                for row in protected:
+                    self.assertEqual((row["count"], row["percent"], row["value"], row["status"]),
+                                     ("", "", "", ""))
+                self.assertTrue(any(row["metric"] == "silhouette" for row in rows))
+                self.assertNotIn("suppressed", {row["status"] for row in rows})
 
     def test_small_program_is_not_recoverable_from_complementary_denominators(self):
         self.database.payload = make_payload(small_program=True)
@@ -190,16 +193,27 @@ class PublishedReportTests(TestCase):
         program_breakdown = next(item for item in report["summary"]["distributions"] if item["label"] == "Program")
         self.assertTrue(all(item["count"] is None and item["percent"] is None
                             for item in program_breakdown["categories"]))
+        overall_rows = self.csv_rows()
+        self.assertTrue(any(row["metric"] == "valid_responses" for row in overall_rows))
+        program_rows = [row for row in overall_rows if row["metric"] == "Program"]
+        self.assertCountEqual([row["category"] for row in program_rows], PROGRAMS)
+        for row in program_rows:
+            self.assertEqual((row["count"], row["percent"], row["status"]), ("", "", ""))
+        self.assertNotIn("suppressed", {row["status"] for row in overall_rows})
         for program in PROGRAMS:
             with self.subTest(program=program):
                 scope = self.dashboard(f"/?program={program}")["report"]["scope"]
                 self.assertTrue(scope["suppressed"])
                 self.assertIsNone(scope["valid_n"])
                 rows = self.csv_rows(program)
-                scoped_count = next(row for row in rows if row["metric"] == "valid_responses")
-                self.assertEqual(scoped_count["status"], "suppressed")
-                self.assertEqual((scoped_count["count"], scoped_count["percent"], scoped_count["value"]),
-                                 ("", "", ""))
+                summary = [row for row in rows if row["section"] == "summary"]
+                self.assertCountEqual([row["metric"] for row in summary], [
+                    "valid_responses", "mean_study_hours_per_day", "median_study_hours_per_day",
+                ])
+                for row in summary:
+                    self.assertEqual((row["count"], row["percent"], row["value"], row["status"]),
+                                     ("", "", "", ""))
+                self.assertNotIn("suppressed", {row["status"] for row in rows})
 
     def test_invalid_queries_return_a_safe_link(self):
         for path in ("/?program=engineering", "/report.csv",
@@ -255,8 +269,11 @@ class PublishedReportTests(TestCase):
         self.assertFalse(view["report"]["groups"]["suppressed"])
         self.assertEqual([row["count"] for row in view["report"]["groups"]["rows"]], [2, 13])
         self.assertEqual(view["report"]["metrics"][0]["sizes"], [18, 27])
-        group_rows = [row for row in self.csv_rows("IT") if row["section"] == "groups"]
-        self.assertEqual([(row["count"], row["status"]) for row in group_rows], [("", "suppressed")])
+        rows = self.csv_rows("IT")
+        self.assertTrue(any(row["metric"] == "valid_responses" for row in rows))
+        group_rows = [row for row in rows if row["section"] == "groups"]
+        self.assertEqual([(row["count"], row["status"]) for row in group_rows], [("", "")])
+        self.assertNotIn("suppressed", {row["status"] for row in rows})
 
         workspace = self.client.get("/research")
         self.assertEqual(workspace.status_code, 303)
