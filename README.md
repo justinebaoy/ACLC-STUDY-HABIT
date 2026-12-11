@@ -1,52 +1,77 @@
 # ACLC Study Habits Analysis System
 
-Start from the [development checklist](TODO.md) and the [frontend and backend handoff](docs/frontend-backend-contract.md).
+[Open the live website](https://aclc-study-habit.onrender.com/)
 
-## Backend setup
+This project analyzes reported study habits among Information Technology, Computer Science, and Web Application Development students at ACLC College of Tacloban. Researchers import survey responses from a CSV file, review invalid rows, and save a dataset. The app summarizes the responses and uses K-means to compare possible groupings. Researchers approve a report with either a selected grouping or an inconclusive result. The dashboard displays the approved findings, filters them by program, and exports an aggregate CSV.
 
-Use the latest available Python 3.14 patch release and uv. The [`.python-version`](.python-version) file selects the same Python series for local development and Render. From the project root in PowerShell:
+The app uses Flask for the website, scikit-learn for clustering, and Supabase for researcher sign-in and PostgreSQL storage.
+
+## Demo
+
+The presenter guide explains the study, the analysis, and the published results. It includes a script, screenshots, and answers to panel questions. [Markdown guide](docs/demo-guide.md) · [PDF guide](docs/demo-guide.pdf)
+
+To rehearse with synthetic data, start the local preview. It uses saved examples and runs without a Supabase connection. Use the [survey CSV template](docs/survey-import-template.csv) for actual imports and the [synthetic fixtures](docs/fixtures/README.md) for test data.
+
+```powershell
+uv sync --locked
+uv run --locked python -m tools.preview
+```
+
+Open the [local preview](http://127.0.0.1:5001/).
+
+## Local setup
+
+Use Python 3.14 and uv. Run the commands from the repository root. Copy the example environment file if you do not already have a local `.env`.
 
 ```powershell
 uv sync --locked
 Copy-Item .env.example .env
-uv run python -m unittest discover -s tests -v
 ```
 
-Fill in `.env` with the **single Supabase project's** settings and a local session secret. Start in `test` mode with mock data. Before the collected CSV is imported, follow the [cutover checklist](docs/backend-ml-todo.md#b6--integrate-deploy-and-prepare-the-defense-dataset). Keep using the local fixture preview for mock work after cutover. The startup tests supply dummy settings and run offline.
+Fill in `.env` with settings from one Supabase project. Use synthetic data in `test` mode.
 
-| Setting | Value for local integration |
+| Setting | Value for local testing |
 | --- | --- |
 | `APP_ENVIRONMENT` | `test` |
-| `SECRET_KEY` | A randomly generated value, for example from `uv run python -c "import secrets; print(secrets.token_hex(32))"` |
-| `DATABASE_URL` | Supabase project PostgreSQL connection string |
-| `SUPABASE_URL` | Supabase project API URL |
-| `SUPABASE_PUBLISHABLE_KEY` | Supabase project publishable key |
+| `SECRET_KEY` | A random session secret. Generate one with `uv run --locked python -c "import secrets; print(secrets.token_hex(32))"`. |
+| `DATABASE_URL` | The project's PostgreSQL connection string. |
+| `SUPABASE_URL` | The project's API URL. |
+| `SUPABASE_PUBLISHABLE_KEY` | The project's publishable key. |
 
-With the settings in place, start the server:
-
-```powershell
-uv run flask --app app run
-```
-
-In a second terminal, run `Invoke-RestMethod http://127.0.0.1:5000/health`. The response contains `status: ok` when Flask is running. This checks the Flask process.
-
-## Initial database migration
-
-With `APP_ENVIRONMENT=test` and the single Supabase project configured in `.env`, apply the initial migration once:
+For a new database, apply the initial migration once with `APP_ENVIRONMENT=test`. For an existing installation, run the command without `--apply` to check schema access, the database phase, and whether the database has a current report. Keep the `study_habits` schema outside the schemas that the Supabase Data API exposes.
 
 ```powershell
 uv run --locked python -m app.database_setup --apply
 ```
 
-To check an existing installation, run the same command without `--apply`. The check connects to PostgreSQL, verifies access restrictions on the `study_habits` schema, and reports the database phase and whether a report is current. Keep the schema outside the Supabase Data API's exposed schemas.
+Start Flask, then open [the local app](http://127.0.0.1:5000/). In a second terminal, use the health endpoint to check that Flask is running.
 
-## Render test deployment
+```powershell
+uv run --locked flask --app app run
+# Run this in a second terminal.
+Invoke-RestMethod http://127.0.0.1:5000/health
+```
 
-[render.yaml](render.yaml) defines one free Python web service using the locked uv environment and Gunicorn. It uses `/health` for process checks and manual deploys so the team can choose the tested commit. [Render Blueprint reference](https://render.com/docs/blueprint-spec)
+## Tests
 
-1. In Render, connect the GitHub repository as a Blueprint and choose the branch containing the commit to test. Use `dev/backend` for the backend-only smoke test.
-2. Enter `test` for `APP_ENVIRONMENT`, the existing Supabase Session pooler URI for `DATABASE_URL`, and the same project's API URL and publishable key. The Blueprint generates `SECRET_KEY`.
-3. After deployment, check `/health` and open `/`. Complete sign-in, mock CSV upload, review, save, analysis, approval, program filtering, and CSV export. On the hosted service, time one successful analysis with 150 synthetic responses and confirm the completed run shows candidates.
-4. After frontend integration, repeat the workflow with the final templates. Follow the [cutover checklist](docs/backend-ml-todo.md#b6--integrate-deploy-and-prepare-the-defense-dataset) before importing collected responses.
+Run the automated tests without a Supabase connection.
 
-For a temporary public presentation in research mode, set `PUBLIC_RESEARCH_REPORT=true` in Render after verifying the approved report uses the intended dataset. Visitors can view exact counts on the dashboard and download the approved aggregate CSV with small-count suppression. Researcher tools require sign-in. Remove the setting or set it to `false` and deploy to end public access.
+```powershell
+uv run --locked python -m unittest discover -s tests -v
+```
+
+## Render deployment
+
+The Blueprint defines a free Python web service. Render installs the locked dependencies, starts Gunicorn, and checks `/health`. The Blueprint sets `autoDeployTrigger: checksPass`. [Project Blueprint](render.yaml) · [Render Blueprint reference](https://render.com/docs/blueprint-spec)
+
+1. Connect the GitHub repository as a Blueprint in Render. Select the branch you want to deploy.
+2. For a test deployment, set `APP_ENVIRONMENT=test`. Use the Supabase Session pooler connection string for `DATABASE_URL` and the same project's API URL and publishable key. The Blueprint generates `SECRET_KEY`.
+3. After deployment, check `/health`. Sign in and review a synthetic CSV import. Save the dataset and run an analysis. Approve the report, apply a program filter, and download the aggregate CSV. Time a hosted analysis with 150 synthetic responses and confirm the completed run shows candidates.
+4. Follow the research cutover checklist before importing collected responses. After cutover, use the local preview to rehearse with synthetic data. [Research cutover checklist](docs/backend-ml-todo.md#b6--integrate-deploy-and-prepare-the-defense-dataset)
+
+For a temporary public presentation in research mode, verify the approved report uses the intended dataset before setting `PUBLIC_RESEARCH_REPORT=true` in Render. Visitors can view exact dashboard counts and download an aggregate CSV that suppresses small counts. Researcher tools require sign-in. To end public access, remove the setting or set it to `false` and redeploy.
+
+## Development references
+
+- [Development checklist](TODO.md)
+- [Frontend and backend handoff](docs/frontend-backend-contract.md)
